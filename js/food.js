@@ -27,7 +27,7 @@ export const macroBox = v => h('div', { class: 'mbox' }, h('div', { class: 'big'
 
 // شاشة اختيار الطعام. pick يُمرَّر عند بناء وجبة محفوظة بدل التسجيل في اليوم
 export function foodPicker(date, meal, done) {
-  let q = '', cat = S.recent.length ? 'recent' : 'all', online = null, added = [], seq = 0;
+  let q = '', cat = 'all', online = null, added = [], seq = 0;
   const inp = h('input', { type: 'search', placeholder: 'ابحث عن طعام', 'aria-label': 'ابحث عن طعام', autocomplete: 'off', enterkeyhint: 'search', oninput: e => { q = e.target.value; online = null; seq++; list(); } });
   const res = h('div', { class: 'list' }), chipsBox = h('div'), foot = h('div', { class: 'tray' });
   // طعام الإنترنت يُحفظ في «أطعمتي» عند إضافته فقط، فيعمل لاحقًا بلا إنترنت
@@ -47,11 +47,12 @@ export function foodPicker(date, meal, done) {
   };
   const calc = text => gramCalc({ date, meal, text, onadd: (l, m) => { for (const e of l) { touchRecent({ id: e.fid }, e.qty, e.unit, e.ug); addOne(e); } toast(`أُضيفت ${count(l.length, 'صنف واحد', 'صنفان', 'أصناف')} إلى ${MEALS[m]}`); list(); } });
   function list() {
-    // «100 دجاج 150 رز» في خانة البحث تفتح الحاسبة
+    // «100 دجاج 150 رز» في خانة البحث تعرض الحاسبة، وصنف واحد بوزنه تبقى نتائجه تحتها
     const g = parseLine(q).filter(x => x.n != null && x.name && (x.gram || x.n >= 10));
-    if (g.length && !/%/.test(q)) { chipsBox.hidden = true; return res.replaceChildren(h('button', { type: 'button', class: 'quick calc', onclick: () => calc(q) }, icon('scale', 20), `احسب «${q.trim()}» بالجرام`)); }
-    const w = words(q), allF = [...S.foods, ...FOODS];
-    chipsBox.hidden = !!w.length; res.replaceChildren();
+    const grams = g.length > 0 && !/%/.test(q), calcRow = grams && h('button', { type: 'button', class: 'quick calc', onclick: () => calc(q) }, icon('scale', 20), `احسب «${q.trim()}» بالجرام`);
+    if (grams && g.length > 1) { chipsBox.hidden = true; return res.replaceChildren(calcRow); }
+    const w = words(grams ? g[0].name : q), allF = [...S.foods, ...FOODS];
+    chipsBox.hidden = !!w.length; res.replaceChildren(...(calcRow ? [calcRow] : []));
     if (w.length) {
       const hit = allF.map(f => { let x = score(index(f), w); if (x && S.recent.some(r => r.fid === f.id)) x += 2; return [x, f]; }).filter(x => x[0]).sort((a, b) => b[0] - a[0]).slice(0, 40);
       const mh = S.meals.filter(m => score(words(m.name), w));
@@ -65,7 +66,11 @@ export function foodPicker(date, meal, done) {
     if (cat === 'recent') { const r = S.recent.map(x => foodOf(x.fid)).filter(Boolean); res.append(...(r.length ? r.map(row) : [h('p', { class: 'empty' }, 'ما تسجّله يظهر هنا لتضيفه بضغطة.')])); }
     else if (cat === 'meals') res.append(...(S.meals.length ? S.meals.map(mealRow) : [h('p', { class: 'empty' }, 'لا وجبات محفوظة. سجّل أصناف وجبة في يومك، ثم افتح قائمتها واختر «حفظ كوجبة».')]));
     else if (cat === 'mine') res.append(...S.foods.map(row), btn('line', 'أضف طعامًا', () => customFood({}, openAfter), 'plus'));
-    else res.append(...FOODS.filter(f => cat === 'all' || f.cat === cat).map(row));
+    else {
+      const r = cat === 'all' ? S.recent.map(x => foodOf(x.fid)).filter(Boolean).slice(0, 3) : [];
+      if (r.length) res.append(h('h3', {}, 'آخر ما سجّلته'), ...r.map(row), h('h3', {}, 'كل الأكلات'));
+      res.append(...FOODS.filter(f => cat === 'all' || f.cat === cat).map(row));
+    }
   }
   const openAfter = f => { ix.delete(f.id); list(); portionSheet(f, { meal, onadd: x => { touchRecent(f, x.qty, x.unit, x.ug); addOne(mk(f, meal, x)); toast(`أُضيف ${f.n}`); list(); } }); };
   const onCode = async code => {
@@ -79,9 +84,9 @@ export function foodPicker(date, meal, done) {
     build: s => {
       s.body.append(h('div', { class: 'stick' }, seg(Object.entries(MEALS), meal, v => { meal = v; }, 'الوجبة'),
         h('div', { class: 'srch' }, icon('search', 20), inp, ibtn('code', 'امسح الباركود', () => scanner(onCode)))), chipsBox, res);
-      chipsBox.append(chips([['recent', 'الأخيرة'], ['meals', 'وجباتي'], ['mine', 'أطعمتي'], ['all', 'الكل'], ...CATS], cat, v => { cat = v; list(); }, 'التصنيف'),
-        h('button', { type: 'button', class: 'quick', onclick: () => calc('') }, icon('scale', 18), 'احسب وجبة بالجرام'),
-        h('button', { type: 'button', class: 'quick', onclick: () => quickAdd(meal, e => { addOne(e); toast('أُضيفت السعرات'); }) }, icon('bolt', 18), 'إضافة سريعة بالسعرات فقط'));
+      chipsBox.append(chips([['all', 'الكل'], ['recent', 'الأخيرة'], ['meals', 'وجباتي'], ['mine', 'أطعمتي'], ...CATS], cat, v => { cat = v; list(); }, 'التصنيف'),
+        h('div', { class: 'xtra' }, h('button', { type: 'button', class: 'quick', onclick: () => quickAdd(meal, e => { addOne(e); toast('أُضيفت السعرات'); }) }, icon('bolt', 18), 'سعرات فقط'),
+          h('button', { type: 'button', class: 'quick', onclick: () => calc('') }, icon('scale', 18), 'بالجرام')));
       s.foot.append(foot); list(); tray();
     },
   });

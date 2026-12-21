@@ -41,7 +41,7 @@ export function todayView(root, rerender, go) {
   root.append(h('section', { class: 'macros' }, order.map(m => h('div', {}, h('span', {}, h('i', { class: 'd' + m }), nm[m]), h('b', {}, n0(t[m]), h('small', {}, ` / ${n0(g[m])}`)), h('div', { class: 'mb' }, h('i', { class: 'b' + m, style: { width: Math.min(100, t[m] / (g[m] || 1) * 100) + '%' } })), h('small', {}, t[m] < g[m] ? `باقي ${n0(g[m] - t[m])} جم` : 'اكتمل')))));
 
   // الوجبات
-  root.append(btn('sec-b wide calcb', 'احسب وجبة بالجرام', () => gramSheet(redo), 'scale'));
+  root.append(h('div', { class: 'addrow' }, btn('pri foods', 'قائمة الأكلات', () => foodPicker(d, mealNow(), redo), 'meal'), btn('line calcb', 'بالجرام', () => gramSheet(redo), 'scale')));
   root.append(h('section', { class: 'card meals' }, Object.entries(MEALS).map(([k, name]) => {
     const it = list.filter(e => e.meal === k);
     return h('div', { class: 'meal' }, h('div', { class: 'mh' }, h('button', { type: 'button', class: 'mt', onclick: () => mealMenu(d, k, redo) }, h('b', {}, name), it.length ? h('span', {}, `${n0(sum(it).k)} سعرة`) : null, icon('more', 18)), ibtn('plus', `أضف إلى ${name}`, () => foodPicker(d, k, redo), 'add')),

@@ -20,10 +20,10 @@ function render(opts = {}) {
   scrollTo(0, y);
 }
 const add = () => menu('سجّل', [
-  { ic: 'meal', t: 'وجبة', sub: ui.date === dkey() ? 'بحث أو باركود أو وجبة محفوظة' : 'في اليوم المفتوح أمامك', on: () => { tab = 'today'; render(); quickFood(render); } },
-  { ic: 'scale', t: 'احسب بالجرام', sub: 'مثل: 100 دجاج 150 رز', on: () => { tab = 'today'; render(); gramSheet(render); } },
+  { ic: 'meal', t: 'وجبة من القائمة', sub: ui.date === dkey() ? 'بحث أو باركود أو وجبة محفوظة' : 'في اليوم المفتوح أمامك', on: () => { tab = 'today'; render(); quickFood(render); } },
   { ic: 'bar', t: S.active ? 'أكمل التمرين' : 'تمرين', sub: S.active ? S.active.name : 'من جداولك أو تمرين فارغ', on: () => go('train', !!S.active) },
   { ic: 'user', t: 'وزن اليوم', on: () => weightSheet(render) },
+  { ic: 'scale', t: 'احسب بالجرام', sub: 'مثل: 100 دجاج 150 رز', on: () => { tab = 'today'; render(); gramSheet(render); } },
 ]);
 
 (async () => {

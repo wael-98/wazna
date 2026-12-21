@@ -139,6 +139,7 @@ input::placeholder{color:var(--mute);opacity:.75}input[type=search]::-webkit-sea
 
 /* حسابي والبداية */
 .store{display:grid;gap:12px;color:#f8f1ec;background:radial-gradient(80% 90% at 100% 0,rgba(150,92,88,.55),transparent),radial-gradient(80% 90% at 0 100%,rgba(14,88,100,.8),transparent),#1a1431;box-shadow:inset 0 0 0 1px rgba(241,181,149,.45)}.shd{display:flex;align-items:center;gap:12px}.store h2{font-size:1.25rem}.store small{color:#f1b595;letter-spacing:.16em;font-weight:600}.store p{font-size:.94rem;color:#ddd3e6}.store .btn{background:var(--cu);color:#17122e;min-height:50px}
+.addrow{display:grid;grid-template-columns:1fr auto;gap:10px}.xtra{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .cpn{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;border-radius:14px;border:1.5px dashed rgba(241,181,149,.6)}.cpn small{display:block;letter-spacing:0}.cpn b{font-size:1.35rem;line-height:1.4;letter-spacing:.06em}.store .cpn .btn{min-height:44px}.abt{margin-bottom:10px}a.li{color:inherit;text-decoration:none}
 .by{color:var(--acc);font-weight:600;margin-top:-12px}
 .lst{padding:2px 16px}.li{width:100%;min-height:54px;display:flex;align-items:center;gap:12px}.li+.li{border-top:1px solid var(--line)}.li span{flex:1;font-weight:600}.li em{font-style:normal;font-size:.88rem;color:var(--mute)}.li>.ic:last-child{color:var(--mute)}
