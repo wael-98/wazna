@@ -1,7 +1,7 @@
 import { h, dkey } from './util.js';
 import { S, load, hooks } from './store.js';
 import { icon, menu, toast, initUi, btn } from './ui.js';
-import { todayView, ui, weightSheet, quickFood } from './today.js';
+import { todayView, ui, weightSheet, quickFood, gramSheet } from './today.js';
 import { trainView } from './train.js';
 import { progressView } from './progress.js';
 import { meView, onboarding, applyTheme } from './me.js';
@@ -21,8 +21,9 @@ function render(opts = {}) {
 }
 const add = () => menu('سجّل', [
   { ic: 'meal', t: 'وجبة', sub: ui.date === dkey() ? 'بحث أو باركود أو وجبة محفوظة' : 'في اليوم المفتوح أمامك', on: () => { tab = 'today'; render(); quickFood(render); } },
+  { ic: 'scale', t: 'احسب بالجرام', sub: 'مثل: 100 دجاج 150 رز', on: () => { tab = 'today'; render(); gramSheet(render); } },
   { ic: 'bar', t: S.active ? 'أكمل التمرين' : 'تمرين', sub: S.active ? S.active.name : 'من جداولك أو تمرين فارغ', on: () => go('train', !!S.active) },
-  { ic: 'scale', t: 'وزن اليوم', on: () => weightSheet(render) },
+  { ic: 'user', t: 'وزن اليوم', on: () => weightSheet(render) },
 ]);
 
 (async () => {
@@ -33,7 +34,8 @@ const add = () => menu('سجّل', [
   }
   applyTheme(); matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme); render();
   document.addEventListener('visibilitychange', () => { // تغيّر اليوم والتطبيق في الخلفية
-    if (document.visibilityState !== 'visible') return; const n = dkey(); if (n !== seen) { if (ui.date === seen) ui.date = n; seen = n; if (!document.querySelector('.sheet')) render(); }
+    if (document.visibilityState !== 'visible') return; navigator.serviceWorker?.getRegistration().then(r => r?.update()).catch(() => {}); // التطبيق المفتوح في الخلفية لا يفحص التحديث وحده
+    const n = dkey(); if (n !== seen) { if (ui.date === seen) ui.date = n; seen = n; if (!document.querySelector('.sheet')) render(); }
   });
   if ('serviceWorker' in navigator) {
     const had = !!navigator.serviceWorker.controller;

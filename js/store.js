@@ -3,13 +3,13 @@ import { dkey, uid, n1 } from './util.js';
 import { targets, sum, work } from './calc.js';
 import { EX } from './exercises.js';
 
-export const S = { profile: null, goals: null, settings: {}, days: {}, foods: [], recent: [], meals: [], routines: [], workouts: [], weights: [], customEx: [], active: null };
+export const S = { profile: null, goals: null, settings: {}, days: {}, foods: [], recent: [], meals: [], routines: [], workouts: [], weights: [], customEx: [], water: {}, active: null };
 const LISTS = ['foods', 'recent', 'meals', 'routines', 'weights', 'customEx'];
 export const MEALS = { b: 'فطور', l: 'غداء', d: 'عشاء', s: 'سناك' };
 export const hooks = { fail: () => {} };
 
 function hydrate(raw) {
-  Object.assign(S, { profile: raw.profile || null, goals: raw.goals || null, settings: raw.settings || {}, active: raw.active || null, days: {}, workouts: [] });
+  Object.assign(S, { profile: raw.profile || null, goals: raw.goals || null, settings: raw.settings || {}, active: raw.active || null, water: raw.water || {}, days: {}, workouts: [] });
   for (const k of LISTS) S[k] = raw[k] || [];
   for (const [k, v] of Object.entries(raw)) { if (k.startsWith('day:')) S.days[k.slice(4)] = v; if (k.startsWith('wk:')) S.workouts.push(v); }
   S.workouts.sort((a, b) => b.start - a.start);
@@ -43,6 +43,9 @@ export function setWeight(d, kg) {
   const last = S.weights.at(-1); // أحدث وزن يحدّث الأهداف المحسوبة تلقائيًا
   if (last && S.profile && S.profile.kg !== last.kg) { S.profile.kg = last.kg; save('profile'); if (S.goals?.auto) recalc(); }
 }
+// الماء بالملّيلتر لكل يوم. الهدف الافتراضي من القيم المرجعية الأوروبية (EFSA 2010): 80% من 2.5 لتر للرجل و2 لتر للمرأة
+export const waterGoal = () => S.settings.water || (S.profile?.sex === 'f' ? 1600 : 2000);
+export function setWater(d, ml) { const v = Math.min(10000, Math.max(0, ml)); if (v) S.water[d] = v; else delete S.water[d]; return save('water'); }
 export function recalc() { S.goals = { ...targets(S.profile, S.profile.tdee), auto: true }; save('goals'); }
 
 export const exOf = id => EX.find(e => e.id === id) || S.customEx.find(e => e.id === id) || { id, n: 'تمرين محذوف', en: '', m: 'أخرى', k: 'wr', rest: 90 };
@@ -62,7 +65,8 @@ const cWk = x => ({ id: str(x.id, 30) || uid(), name: str(x.name), rid: x.rid ? 
 const CLEAN = {
   profile: p => ({ sex: p.sex === 'f' ? 'f' : 'm', age: num(p.age, 10, 100), cm: num(p.cm, 100, 250), kg: num(p.kg, 25, 400), act: num(p.act, 1.1, 2), goal: ['cut', 'keep', 'bulk'].includes(p.goal) ? p.goal : 'keep', rate: num(p.rate, 0, 0.3), ...(p.tdee ? { tdee: num(p.tdee, 1000, 6000) } : {}) }),
   goals: g => ({ kcal: num(g.kcal, 500, 1e4), p: num(g.p, 0, 1e3), c: num(g.c, 0, 2e3), f: num(g.f, 0, 1e3), tdee: num(g.tdee, 0, 1e4), weekly: num(g.weekly, -5, 5), auto: !!g.auto, floored: !!g.floored, minor: !!g.minor }),
-  settings: s => ({ theme: ['light', 'dark'].includes(s.theme) ? s.theme : 'auto', bar: num(s.bar ?? 20, 0, 50), mute: !!s.mute, lastBackup: num(s.lastBackup, 0, 8e15) }),
+  settings: s => ({ theme: ['light', 'dark'].includes(s.theme) ? s.theme : 'auto', bar: num(s.bar ?? 20, 0, 50), mute: !!s.mute, lastBackup: num(s.lastBackup, 0, 8e15), nudge: num(s.nudge, 0, 8e15), water: num(s.water, 0, 6000) }),
+  water: o => (typeof o === 'object' ? Object.fromEntries(Object.entries(o).filter(([d]) => DK.test(d)).map(([d, v]) => [d, num(v, 0, 1e4)])) : {}),
   foods: l => arr(l).map(f => ({ id: str(f.id, 40), n: str(f.n), cat: 'mine', k: num(f.k, 0, 900), p: num(f.p, 0, 100), c: num(f.c, 0, 100), f: num(f.f, 0, 100), u: (Array.isArray(f.u) ? f.u : []).filter(Array.isArray).slice(0, 8).map(u => [str(u[0], 40), num(u[1], 0.1, 5000)]), src: f.src === 'off' ? 'off' : 'me', ...(f.code ? { code: str(f.code, 20) } : {}) })),
   recent: l => arr(l).slice(0, 60).map(r => ({ fid: str(r.fid, 40), qty: num(r.qty, 0, 1e5), unit: str(r.unit, 40), ug: num(r.ug, 0, 1e5) })),
   meals: l => arr(l).map(m => ({ id: str(m.id, 30), name: str(m.name), items: arr(m.items).map(cEntry) })),

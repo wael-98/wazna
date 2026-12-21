@@ -1,6 +1,8 @@
 // شاشة اليوم: ما تبرزه يتغير حسب الهدف
 import { h, count, n0, n1, signed, dkey, addDays, relDay, kdate, parseNum, dayMonth } from './util.js';
-import { S, MEALS, day, totals, setWeight } from './store.js';
+import { S, MEALS, day, totals, setWeight, addEntries, touchRecent, setWater, waterGoal, save } from './store.js';
+import { gramCalc } from './gram.js';
+import { exportFile } from './me.js';
 import { icon, ibtn, btn, field, sheet, toast } from './ui.js';
 import { sum, trend, bestE, volume } from './calc.js';
 import { dayBar, weekStart, lastDays } from './visuals.js';
@@ -13,7 +15,7 @@ const WD = ['أحد', 'اثنين', 'ثلاثاء', 'أربعاء', 'خميس', 
 export function todayView(root, rerender, go) {
   const d = ui.date, t = totals(d), g = S.goals, goal = S.profile.goal, left = g.kcal - t.k, list = day(d), now = dkey();
   const redo = () => rerender();
-  root.append(h('header', { class: 'top' }, h('div', {}, h('h1', {}, relDay(d)), h('small', {}, dayMonth(d))), d !== now && btn('line sm', 'ارجع لليوم', () => { ui.date = now; redo(); })));
+  root.append(h('header', { class: 'top' }, h('div', {}, h('h1', {}, relDay(d)), h('small', {}, dayMonth(d))), d === now ? h('img', { src: 'icons/coin.svg', alt: 'دليل الحديد', class: 'coin', width: 44, height: 44 }) : btn('line sm', 'ارجع لليوم', () => { ui.date = now; redo(); })));
 
   const ws = weekStart(d), strip = h('div', { class: 'week' }, ibtn('right', 'الأسبوع السابق', () => { ui.date = addDays(d, -7); redo(); }, 'sm'));
   const days = h('div', { class: 'wd' });
@@ -39,11 +41,15 @@ export function todayView(root, rerender, go) {
   root.append(h('section', { class: 'macros' }, order.map(m => h('div', {}, h('span', {}, h('i', { class: 'd' + m }), nm[m]), h('b', {}, n0(t[m]), h('small', {}, ` / ${n0(g[m])}`)), h('div', { class: 'mb' }, h('i', { class: 'b' + m, style: { width: Math.min(100, t[m] / (g[m] || 1) * 100) + '%' } })), h('small', {}, t[m] < g[m] ? `باقي ${n0(g[m] - t[m])} جم` : 'اكتمل')))));
 
   // الوجبات
+  root.append(btn('sec-b wide calcb', 'احسب وجبة بالجرام', () => gramSheet(redo), 'scale'));
   root.append(h('section', { class: 'card meals' }, Object.entries(MEALS).map(([k, name]) => {
     const it = list.filter(e => e.meal === k);
     return h('div', { class: 'meal' }, h('div', { class: 'mh' }, h('button', { type: 'button', class: 'mt', onclick: () => mealMenu(d, k, redo) }, h('b', {}, name), it.length ? h('span', {}, `${n0(sum(it).k)} سعرة`) : null, icon('more', 18)), ibtn('plus', `أضف إلى ${name}`, () => foodPicker(d, k, redo), 'add')),
       it.map(e => h('button', { type: 'button', class: 'ent', onclick: () => editEntry(d, e, redo) }, h('span', {}, e.name, h('small', {}, e.g ? `${n0(e.g)} جم` : 'إضافة سريعة')), h('b', {}, n0(e.k)))));
   })));
+
+  root.append(waterCard(d, redo));
+  if (d === now && needBackup()) root.append(backupCard(redo));
 
   // البطاقات التابعة للهدف
   const cards = { cut: [weightCard, trainCard], keep: [avgCard, trainCard], bulk: [trainCard, weightCard] }[goal];
@@ -78,4 +84,18 @@ function trainCard(redo, go) {
   let pr = null; for (const x of last.ex) { const b = bestE(x), old = Math.max(0, ...S.workouts.slice(1).flatMap(y => y.ex.filter(q => q.eid === x.eid).map(bestE))); if (old && b > old && (!pr || b / old > pr.r)) pr = { r: b / old, n: exOf(x.eid).n }; }
   return card('هذا الأسبوع', wk.length ? count(wk.length, 'تمرين واحد', 'تمرينان', 'تمارين', 'تمرينًا') : 'بلا تمرين بعد', `آخرها ${last.name}، ${relDay(dkey(new Date(last.start)))}، وحجمه ${n0(volume(last))} كجم.` + (pr ? ` تقدّمت في ${pr.n}.` : ''), btn('line sm', 'التمرين', () => go('train')));
 }
+export const gramSheet = done => { const date = ui.date; gramCalc({ date, meal: mealNow(), onadd: (l, m) => { addEntries(date, l); for (const e of l) touchRecent({ id: e.fid }, e.qty, e.unit, e.ug); done(); toast(`أُضيفت ${count(l.length, 'صنف واحد', 'صنفان', 'أصناف')} إلى ${MEALS[m]}`); } }); };
+
+function waterCard(d, redo) {
+  const v = S.water[d] || 0, g = waterGoal();
+  const put = x => { setWater(d, x); redo(); };
+  return h('section', { class: 'card water' }, h('div', {}, h('h3', {}, 'الماء'), h('b', { class: 'num' }, `${n0(v)} مل`), h('small', {}, v >= g ? 'اكتمل هدف اليوم' : `من ${n0(g)} مل`)),
+    h('div', { class: 'wb' }, ibtn('minus', 'أنقص كوب ماء', () => put(v - 250)), btn('line sm', 'كوب 250', () => put(v + 250), 'plus')),
+    h('div', { class: 'mb' }, h('i', { class: 'bw', style: { width: Math.min(100, v / g * 100) + '%' } })));
+}
+// حذف التطبيق يحذف بياناته، فيُذكَّر المستخدم إن مرّ أسبوعان بلا نسخة وعنده أسبوع من التسجيل
+export const needBackup = (now = Date.now()) => Object.keys(S.days).length >= 7 && now - (S.settings.lastBackup || 0) > 14 * 864e5 && now > (S.settings.nudge || 0);
+const backupCard = redo => h('section', { class: 'card info' }, h('div', {}, h('h3', {}, 'النسخة الاحتياطية'), h('p', {}, 'بياناتك في هذا الجوال وحده. احفظ نسخة في «الملفات».')),
+  h('div', { class: 'wb' }, btn('ghost sm', 'لاحقًا', () => { S.settings.nudge = Date.now() + 7 * 864e5; save('settings'); redo(); }), btn('line sm', 'صدّر', () => exportFile(redo))));
+
 export const quickFood = done => foodPicker(ui.date, mealNow(), done);

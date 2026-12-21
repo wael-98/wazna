@@ -1,6 +1,6 @@
 // حسابي: البيانات والأهداف والمظهر والنسخة الاحتياطية، ومعها شاشة البداية
 import { h, n0, n1, signed, parseNum, dkey, ago } from './util.js';
-import { S, save, recalc, setWeight, exportData, checkBackup, restore, wipe } from './store.js';
+import { S, save, recalc, setWeight, exportData, checkBackup, restore, wipe, waterGoal } from './store.js';
 import { sheet, btn, icon, seg, field, toast, confirm } from './ui.js';
 import { ACT, GOALS, targets } from './calc.js';
 
@@ -9,7 +9,7 @@ export const installed = () => matchMedia('(display-mode: standalone)').matches 
 export function applyTheme() {
   const t = S.settings.theme || 'auto', dark = t === 'dark' || (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-  document.querySelector('meta[name=theme-color]').content = dark ? '#0f1216' : '#e9edf0';
+  document.querySelector('meta[name=theme-color]').content = dark ? '#1a1431' : '#f6efea';
 }
 const opt = (sel, on, t, sub) => h('button', { type: 'button', class: 'opt', role: 'radio', 'aria-checked': String(sel), onclick: on }, h('span', {}, h('b', {}, t), sub && h('small', {}, sub)), icon('check', 20));
 const num = (f, a, b, msg) => { const v = parseNum(f.inp.value); if (v == null || v < a || v > b) { toast(msg, { bad: true }); f.inp.focus(); return null; } return v; };
@@ -27,7 +27,7 @@ export function onboarding(root, done) {
       box.append(h('img', { src: 'icons/icon-192.png', alt: '', class: 'logo' }), h('h1', {}, 'ثبّت وزنة أولًا'), h('p', { class: 'txt' }, 'التطبيق على الشاشة الرئيسية له ذاكرة منفصلة عن Safari. ما تسجّله هنا لا ينتقل إليه.'), installSteps());
       next('أكمل في المتصفح', () => { step = 1; draw(); });
     } else if (step === 1) {
-      box.append(h('img', { src: 'icons/icon-192.png', alt: '', class: 'logo' }), h('h1', {}, 'وزنة'), h('p', { class: 'txt' }, 'سجّل أكلك وتمارينك ووزنك في مكان واحد. بياناتك تبقى في جوالك، بلا حساب وبلا إعلانات.'));
+      box.append(h('img', { src: 'icons/icon-192.png', alt: '', class: 'logo' }), h('h1', {}, 'وزنة'), h('p', { class: 'by' }, 'من دليل الحديد'), h('p', { class: 'txt' }, 'سجّل أكلك وتمارينك ووزنك في مكان واحد. بياناتك تبقى في جوالك، بلا حساب وبلا إعلانات.'));
       next('ابدأ', () => { step = 2; draw(); });
       box.append(btn('ghost', 'عندي نسخة احتياطية', () => importFile(done)));
     } else if (step === 2) {
@@ -56,7 +56,8 @@ export function meView(root, redo) {
   const p = S.profile, g = S.goals;
   root.append(h('header', { class: 'top' }, h('div', {}, h('h1', {}, 'حسابي'))));
   root.append(summary(g));
-  root.append(h('section', { class: 'card lst' }, li('bolt', 'الهدف', `${GOALS[p.goal].name}${p.goal !== 'keep' ? `، ${GOALS[p.goal].rates[p.rate] || ''}` : ''}`, () => goalSheet(redo)), li('user', 'بياناتي', `${n1(p.kg)} كجم، ${n0(p.cm)} سم`, () => profileSheet(redo)), li('edit', 'عدّل الأرقام يدويًا', g.auto ? 'محسوبة' : 'يدوية', () => manualSheet(redo))));
+  root.append(h('section', { class: 'card lst' }, li('bolt', 'الهدف', `${GOALS[p.goal].name}${p.goal !== 'keep' ? `، ${GOALS[p.goal].rates[p.rate] || ''}` : ''}`, () => goalSheet(redo)), li('user', 'بياناتي', `${n1(p.kg)} كجم، ${n0(p.cm)} سم`, () => profileSheet(redo)), li('edit', 'عدّل الأرقام يدويًا', g.auto ? 'محسوبة' : 'يدوية', () => manualSheet(redo)), li('water', 'هدف الماء', `${n0(waterGoal())} مل`, () => waterSheet(redo))));
+  root.append(storeCard());
   root.append(h('h2', { class: 'sh2' }, 'المظهر'), seg([['auto', 'حسب الجوال'], ['light', 'فاتح'], ['dark', 'داكن']], S.settings.theme || 'auto', v => { S.settings.theme = v; save('settings'); applyTheme(); }, 'المظهر'));
   root.append(h('h2', { class: 'sh2' }, 'صوت انتهاء الراحة'), seg([[false, 'مفعّل'], [true, 'صامت']], !!S.settings.mute, v => { S.settings.mute = v; save('settings'); }, 'الصوت'));
   const lb = S.settings.lastBackup;
@@ -64,6 +65,16 @@ export function meView(root, redo) {
     h('section', { class: 'card lst' }, li('share', 'صدّر نسخة', lb ? ago(dkey(new Date(lb))) : 'لم تُصدَّر', () => exportFile(redo)), li('file', 'استورد نسخة', '', () => importFile(redo)), li('trash', 'امسح كل البيانات', '', async () => { if (await confirm('مسح كل البيانات', 'تُحذف وجباتك وتمارينك وأوزانك من هذا الجوال، ولا يمكن استرجاعها إلا من نسخة احتياطية.', 'امسح الكل', true)) { await wipe(); applyTheme(); redo(); } }, true)));
   root.append(h('section', { class: 'card lst' }, !installed() && li('plus', 'خطوات التثبيت', '', () => sheet({ title: 'تثبيت التطبيق', build: s => s.body.append(installSteps()) })), li('meal', 'مصادر القيم الغذائية', '', sources)));
   root.append(h('p', { class: 'note mid' }, 'الأرقام تقديرية للمتابعة الشخصية، ولا تغني عن الطبيب أو أخصائي التغذية. من لديه حالة صحية يراجع طبيبه أولًا.'));
+}
+export const STORE = 'https://salla.sa/irongui-de';
+const storeCard = () => h('section', { class: 'card store' },
+  h('div', { class: 'shd' }, h('img', { src: 'icons/coin.svg', alt: '', width: 56, height: 56 }), h('div', {}, h('h2', {}, 'دليل الحديد'), h('small', { dir: 'ltr' }, 'IRON GUIDE'))),
+  h('p', {}, 'دليل رقمي بالعربي والإنجليزي للتمرين والتغذية. فيه برامج تمرين جاهزة، وشرح لحساب السعرات والبروتين، وأوراق متابعة. له نسخة للرجال ونسخة للنساء.'),
+  h('p', {}, '«وزنة» تطبيق المتابعة من دليل الحديد: تسجّل فيه أكلك وتمارينك ووزنك.'),
+  h('a', { class: 'btn pri wide', href: STORE, target: '_blank', rel: 'noopener' }, icon('bag', 20), 'زر المتجر'));
+function waterSheet(redo) {
+  const f = field('هدف اليوم', waterGoal(), { unit: 'مل', max: 5 });
+  sheet({ title: 'هدف الماء', build: s => { s.body.append(f, h('p', { class: 'note' }, 'الافتراضي 2,000 مل للرجل و1,600 مل للمرأة. زده مع الحر والتمرين.')); s.foot.append(btn('pri', 'حفظ', () => { const v = num(f, 500, 6000, 'اكتب رقمًا بين 500 و6000.'); if (v == null) return; S.settings.water = Math.round(v); save('settings'); s.close(); redo(); toast('حُفظ هدف الماء'); })); } });
 }
 function goalSheet(redo) {
   const d = { ...S.profile }; sheet({ title: 'الهدف', build: s => {
@@ -95,9 +106,10 @@ const sources = () => sheet({ title: 'مصادر القيم الغذائية', b
   h('h3', {}, 'الأطعمة العامة'), h('p', {}, 'USDA FoodData Central، مجموعة SR Legacy. ملكية عامة.'),
   h('h3', {}, 'الأكلات السعودية'), h('p', {}, 'جداول تركيب الأغذية السعودية، الهيئة العامة للغذاء والدواء. قيمها من تحليل مخبري، والألياف محسوبة ضمن الكارب.'), h('p', {}, 'المندي والثريد والمدوس من دراسة Basaqr وآخرين، 2025، Frontiers in Nutrition، 12:1658078، رخصة CC BY 4.0.'), h('p', {}, 'أوزان الأطباق 250 و350 و500 جم أمثلة وليست من المصدر. زِن طبقك إن أردت دقة أعلى، فطبخة بيتك قد تختلف بالسمن واللحم.'),
   h('h3', {}, 'المنتجات المعلّبة'), h('p', {}, 'Open Food Facts، رخصة ODbL. يدخل بياناتها المستخدمون، فقارنها بالملصق. لا يُرسل إلا نص البحث أو رقم الباركود.'),
+  h('h3', {}, 'الماء'), h('p', {}, 'الهيئة الأوروبية لسلامة الغذاء (EFSA)، 2010: 2.5 لتر من الماء الكلي للرجل و2 لتر للمرأة. حسبنا 80% منها للشرب، والباقي يأتي من الأكل.'),
   h('h3', {}, 'الحسابات'), h('p', {}, 'الحرق الأساسي من معادلة Mifflin–St Jeor (1990)، وأعلى تكرار واحد من معادلة Epley، وتغير كيلو من الوزن يعادل نحو 7700 سعرة.')) ) });
 
-async function exportFile(redo) {
+export async function exportFile(redo) {
   const name = `wazna-${dkey()}.json`, txt = JSON.stringify(await exportData()), ok = () => { S.settings.lastBackup = Date.now(); save('settings'); redo(); toast('صُدّرت النسخة'); };
   const file = new File([txt], name, { type: 'application/json' });
   if (navigator.canShare?.({ files: [file] })) { try { await navigator.share({ files: [file] }); ok(); return; } catch (e) { if (e.name === 'AbortError') return; } }

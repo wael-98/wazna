@@ -5,9 +5,11 @@ import { sheet, btn, ibtn, icon, seg, chips, field, toast, menu, confirm } from 
 import { sum } from './calc.js';
 import { FOODS, CATS } from './foods.js';
 import { offSearch, offCode, scanner } from './online.js';
+import { gramCalc } from './gram.js';
+import { parseLine } from './parse.js';
 
 const base = new Map(FOODS.map(f => [f.id, f]));
-const ix = new Map(); const index = f => { let v = ix.get(f.id); if (!v) ix.set(f.id, v = words(`${f.n} ${f.a || ''} ${f.en || ''}`)); return v; };
+const ix = new Map(); export const index = f => { let v = ix.get(f.id); if (!v) ix.set(f.id, v = words(`${f.n} ${f.a || ''} ${f.en || ''}`)); return v; };
 export const foodOf = id => S.foods.find(f => f.id === id) || base.get(id);
 const SRC = { usda: 'USDA FoodData Central، SR Legacy', sfda: 'تحليل مخبري، جداول الأغذية السعودية، هيئة الغذاء والدواء', ksa: 'دراسة Basaqr وآخرين 2025، متوسط 3 وصفات، Frontiers in Nutrition', off: 'Open Food Facts، بيانات يدخلها المستخدمون', me: 'أضفته أنت' };
 export const mealNow = () => { const t = new Date().getHours(); return t < 4 ? 's' : t < 11 ? 'b' : t < 17 ? 'l' : t < 23 ? 'd' : 's'; };
@@ -17,11 +19,11 @@ function defaults(f) {
   const r = S.recent.find(x => x.fid === f.id); if (r) return { qty: r.qty, unit: r.unit, ug: r.ug };
   const u = f.u?.[0]; return u ? { qty: 1, unit: u[0], ug: u[1] } : { qty: 100, unit: 'جرام', ug: 1 };
 }
-const per = (f, g) => ({ k: f.k * g / 100, p: f.p * g / 100, c: f.c * g / 100, f: f.f * g / 100 });
+export const per = (f, g) => ({ k: f.k * g / 100, p: f.p * g / 100, c: f.c * g / 100, f: f.f * g / 100 });
 const portion = x => x.g ? (x.ug === 1 || !x.ug ? `${n0(x.g)} جم` : `${n1(x.qty)} ${x.unit} · ${n0(x.g)} جم`) : 'إضافة سريعة';
-const mk = (f, meal, { qty, unit, ug }) => { const g = qty * ug, r = v => Math.round(v * 10) / 10, v = per(f, g); return { id: uid(), meal, fid: f.id, name: f.n, g: r(g), qty, unit, ug, k: r(v.k), p: r(v.p), c: r(v.c), f: r(v.f) }; };
+export const mk = (f, meal, { qty, unit, ug }) => { const g = qty * ug, r = v => Math.round(v * 10) / 10, v = per(f, g); return { id: uid(), meal, fid: f.id, name: f.n, g: r(g), qty, unit, ug, k: r(v.k), p: r(v.p), c: r(v.c), f: r(v.f) }; };
 export const macroLine = v => h('span', { class: 'ml' }, h('i', { class: 'dp' }), `ب ${n0(v.p)}`, h('i', { class: 'dc' }), `ك ${n0(v.c)}`, h('i', { class: 'df' }), `د ${n0(v.f)}`);
-const macroBox = v => h('div', { class: 'mbox' }, h('div', { class: 'big' }, h('b', {}, n0(v.k)), ' سعرة'), [['p', 'بروتين', v.p], ['c', 'كارب', v.c], ['f', 'دهون', v.f]].map(([c, n, x]) => h('div', {}, h('i', { class: 'd' + c }), h('span', {}, n), h('b', {}, n1(x)), ' جم')));
+export const macroBox = v => h('div', { class: 'mbox' }, h('div', { class: 'big' }, h('b', {}, n0(v.k)), ' سعرة'), [['p', 'بروتين', v.p], ['c', 'كارب', v.c], ['f', 'دهون', v.f]].map(([c, n, x]) => h('div', {}, h('i', { class: 'd' + c }), h('span', {}, n), h('b', {}, n1(x)), ' جم')));
 
 // شاشة اختيار الطعام. pick يُمرَّر عند بناء وجبة محفوظة بدل التسجيل في اليوم
 export function foodPicker(date, meal, done) {
@@ -43,7 +45,11 @@ export function foodPicker(date, meal, done) {
     try { const r = await offSearch(q); if (my === seq) online = { r }; } catch { if (my === seq) online = { err: true }; }
     if (my === seq) list();
   };
+  const calc = text => gramCalc({ date, meal, text, onadd: (l, m) => { for (const e of l) { touchRecent({ id: e.fid }, e.qty, e.unit, e.ug); addOne(e); } toast(`أُضيفت ${count(l.length, 'صنف واحد', 'صنفان', 'أصناف')} إلى ${MEALS[m]}`); list(); } });
   function list() {
+    // «100 دجاج 150 رز» في خانة البحث تفتح الحاسبة
+    const g = parseLine(q).filter(x => x.n != null && x.name && (x.gram || x.n >= 10));
+    if (g.length && !/%/.test(q)) { chipsBox.hidden = true; return res.replaceChildren(h('button', { type: 'button', class: 'quick calc', onclick: () => calc(q) }, icon('scale', 20), `احسب «${q.trim()}» بالجرام`)); }
     const w = words(q), allF = [...S.foods, ...FOODS];
     chipsBox.hidden = !!w.length; res.replaceChildren();
     if (w.length) {
@@ -74,6 +80,7 @@ export function foodPicker(date, meal, done) {
       s.body.append(h('div', { class: 'stick' }, seg(Object.entries(MEALS), meal, v => { meal = v; }, 'الوجبة'),
         h('div', { class: 'srch' }, icon('search', 20), inp, ibtn('code', 'امسح الباركود', () => scanner(onCode)))), chipsBox, res);
       chipsBox.append(chips([['recent', 'الأخيرة'], ['meals', 'وجباتي'], ['mine', 'أطعمتي'], ['all', 'الكل'], ...CATS], cat, v => { cat = v; list(); }, 'التصنيف'),
+        h('button', { type: 'button', class: 'quick', onclick: () => calc('') }, icon('scale', 18), 'احسب وجبة بالجرام'),
         h('button', { type: 'button', class: 'quick', onclick: () => quickAdd(meal, e => { addOne(e); toast('أُضيفت السعرات'); }) }, icon('bolt', 18), 'إضافة سريعة بالسعرات فقط'));
       s.foot.append(foot); list(); tray();
     },
