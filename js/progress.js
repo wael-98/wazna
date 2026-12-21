@@ -21,7 +21,7 @@ export function progressView(root, redo) {
     sec.append(h('div', { class: 'hl' }, h('b', { class: 'num' }, n1(z.t)), h('span', {}, 'كجم، الاتجاه', h('small', {}, w.length > 1 ? `${signed(w.at(-1).t - w[0].t)} كجم في ${count(diffDays(w.at(-1).d, w[0].d), 'يوم', 'يومين', 'أيام', 'يومًا')}` : `آخر قياس ${n1(z.kg)} كجم`))));
     if (w.length > 1) sec.append(lineChart(w.map(x => ({ d: x.d, v: x.kg, t: x.t })), { unit: 'كجم', from: w[0].d, to: w.at(-1).d, name: 'الوزن' }), h('p', { class: 'key' }, h('i', { class: 'k1' }), 'الاتجاه', h('i', { class: 'k2' }), 'القياس اليومي'));
     else sec.append(h('p', { class: 'empty' }, all.length > 1 ? 'لا قياسات كافية في هذه المدة.' : 'سجّل قياسًا ثانيًا ليظهر الرسم.'));
-    sec.append(chips([[30, 'شهر'], [90, '3 أشهر'], [365, 'سنة'], [0, 'الكل']], st.range, v => { st.range = v; redo(); }, 'المدة'), S.weights.length > 0 && btn('ghost sm', 'كل القياسات', () => allWeights(redo)));
+    sec.append(...[chips([[30, 'شهر'], [90, '3 أشهر'], [365, 'سنة'], [0, 'الكل']], st.range, v => { st.range = v; redo(); }, 'المدة'), S.weights.length > 0 && btn('ghost sm', 'كل القياسات', () => allWeights(redo))].filter(Boolean));
   }
   root.append(sec);
 

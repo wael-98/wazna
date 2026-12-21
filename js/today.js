@@ -60,7 +60,7 @@ export function weightSheet(done, date = dkey()) {
   const have = S.weights.find(x => x.d === date), f = field('الوزن', have?.kg ?? '', { unit: 'كجم', ph: String(S.weights.at(-1)?.kg ?? S.profile.kg) });
   sheet({ title: date === dkey() ? 'وزن اليوم' : `وزن ${relDay(date)}`, build: s => {
     s.body.append(f, h('p', { class: 'note' }, 'قِس صباحًا بعد دورة المياه وقبل الأكل، فتصير القراءات قابلة للمقارنة.'));
-    s.foot.append(have && btn('ghost bad', 'حذف', () => { setWeight(date, null); s.close(); done(); }, 'trash'), btn('pri', 'حفظ', () => { const v = parseNum(f.inp.value); if (!v || v < 25 || v > 400) return toast('اكتب وزنًا بين 25 و400 كجم.', { bad: true }); setWeight(date, Math.round(v * 10) / 10); s.close(); done(); toast(`سُجّل ${n1(v)} كجم`); }));
+    s.buttons(have && btn('ghost bad', 'حذف', () => { setWeight(date, null); s.close(); done(); }, 'trash'), btn('pri', 'حفظ', () => { const v = parseNum(f.inp.value); if (!v || v < 25 || v > 400) return toast('اكتب وزنًا بين 25 و400 كجم.', { bad: true }); setWeight(date, Math.round(v * 10) / 10); s.close(); done(); toast(`سُجّل ${n1(v)} كجم`); }));
   } });
   setTimeout(() => f.inp.focus(), 60);
 }

@@ -3,6 +3,7 @@ import { h, n0, n1, signed, parseNum, dkey, ago } from './util.js';
 import { S, save, recalc, setWeight, exportData, checkBackup, restore, wipe, waterGoal } from './store.js';
 import { sheet, btn, icon, seg, field, toast, confirm } from './ui.js';
 import { ACT, GOALS, targets } from './calc.js';
+import { guideCard, about } from './guide.js';
 
 export const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 export const installed = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
@@ -57,21 +58,15 @@ export function meView(root, redo) {
   root.append(h('header', { class: 'top' }, h('div', {}, h('h1', {}, 'حسابي'))));
   root.append(summary(g));
   root.append(h('section', { class: 'card lst' }, li('bolt', 'الهدف', `${GOALS[p.goal].name}${p.goal !== 'keep' ? `، ${GOALS[p.goal].rates[p.rate] || ''}` : ''}`, () => goalSheet(redo)), li('user', 'بياناتي', `${n1(p.kg)} كجم، ${n0(p.cm)} سم`, () => profileSheet(redo)), li('edit', 'عدّل الأرقام يدويًا', g.auto ? 'محسوبة' : 'يدوية', () => manualSheet(redo)), li('water', 'هدف الماء', `${n0(waterGoal())} مل`, () => waterSheet(redo))));
-  root.append(storeCard());
+  root.append(guideCard('دليل رقمي بالعربي والإنجليزي للتمرين والتغذية. فيه برامج تمرين جاهزة، وشرح لحساب السعرات والبروتين، وأوراق متابعة. له نسخة للرجال ونسخة للنساء.'));
   root.append(h('h2', { class: 'sh2' }, 'المظهر'), seg([['auto', 'حسب الجوال'], ['light', 'فاتح'], ['dark', 'داكن']], S.settings.theme || 'auto', v => { S.settings.theme = v; save('settings'); applyTheme(); }, 'المظهر'));
   root.append(h('h2', { class: 'sh2' }, 'صوت انتهاء الراحة'), seg([[false, 'مفعّل'], [true, 'صامت']], !!S.settings.mute, v => { S.settings.mute = v; save('settings'); }, 'الصوت'));
   const lb = S.settings.lastBackup;
   root.append(h('h2', { class: 'sh2' }, 'النسخة الاحتياطية'), h('p', { class: 'txt' }, 'بياناتك محفوظة في هذا الجوال وحده. حذف التطبيق يحذفها، فاحفظ نسخة في «الملفات» كل فترة.'),
     h('section', { class: 'card lst' }, li('share', 'صدّر نسخة', lb ? ago(dkey(new Date(lb))) : 'لم تُصدَّر', () => exportFile(redo)), li('file', 'استورد نسخة', '', () => importFile(redo)), li('trash', 'امسح كل البيانات', '', async () => { if (await confirm('مسح كل البيانات', 'تُحذف وجباتك وتمارينك وأوزانك من هذا الجوال، ولا يمكن استرجاعها إلا من نسخة احتياطية.', 'امسح الكل', true)) { await wipe(); applyTheme(); redo(); } }, true)));
-  root.append(h('section', { class: 'card lst' }, !installed() && li('plus', 'خطوات التثبيت', '', () => sheet({ title: 'تثبيت التطبيق', build: s => s.body.append(installSteps()) })), li('meal', 'مصادر القيم الغذائية', '', sources)));
+  root.append(h('section', { class: 'card lst' }, !installed() && li('plus', 'خطوات التثبيت', '', () => sheet({ title: 'تثبيت التطبيق', build: s => s.body.append(installSteps()) })), li('meal', 'مصادر القيم الغذائية', '', sources), li('user', 'عن وزنة', '', about)));
   root.append(h('p', { class: 'note mid' }, 'الأرقام تقديرية للمتابعة الشخصية، ولا تغني عن الطبيب أو أخصائي التغذية. من لديه حالة صحية يراجع طبيبه أولًا.'));
 }
-export const STORE = 'https://salla.sa/irongui-de';
-const storeCard = () => h('section', { class: 'card store' },
-  h('div', { class: 'shd' }, h('img', { src: 'icons/coin.svg', alt: '', width: 56, height: 56 }), h('div', {}, h('h2', {}, 'دليل الحديد'), h('small', { dir: 'ltr' }, 'IRON GUIDE'))),
-  h('p', {}, 'دليل رقمي بالعربي والإنجليزي للتمرين والتغذية. فيه برامج تمرين جاهزة، وشرح لحساب السعرات والبروتين، وأوراق متابعة. له نسخة للرجال ونسخة للنساء.'),
-  h('p', {}, '«وزنة» تطبيق المتابعة من دليل الحديد: تسجّل فيه أكلك وتمارينك ووزنك.'),
-  h('a', { class: 'btn pri wide', href: STORE, target: '_blank', rel: 'noopener' }, icon('bag', 20), 'زر المتجر'));
 function waterSheet(redo) {
   const f = field('هدف اليوم', waterGoal(), { unit: 'مل', max: 5 });
   sheet({ title: 'هدف الماء', build: s => { s.body.append(f, h('p', { class: 'note' }, 'الافتراضي 2,000 مل للرجل و1,600 مل للمرأة. زده مع الحر والتمرين.')); s.foot.append(btn('pri', 'حفظ', () => { const v = num(f, 500, 6000, 'اكتب رقمًا بين 500 و6000.'); if (v == null) return; S.settings.water = Math.round(v); save('settings'); s.close(); redo(); toast('حُفظ هدف الماء'); })); } });
@@ -99,7 +94,7 @@ function manualSheet(redo) {
   const k = field('السعرات', g.kcal, { unit: 'سعرة', on }), p = field('بروتين', g.p, { unit: 'جم', on }), c = field('كارب', g.c, { unit: 'جم', on }), f = field('دهون', g.f, { unit: 'جم', on });
   sheet({ title: 'الأهداف اليدوية', build: s => {
     s.body.append(k, h('div', { class: 'three' }, p, c, f), sum); on();
-    s.foot.append(!g.auto && btn('ghost', 'ارجع للمحسوبة', () => { recalc(); s.close(); redo(); }), btn('pri', 'حفظ', () => { const [K, P, C, F] = v(); if (!K || K < 800 || K > 8000) return toast('اكتب سعرات بين 800 و8000.', { bad: true }); if ([P, C, F].some(x => x == null || x > 1500)) return toast('اكتب البروتين والكارب والدهون بالجرام.', { bad: true }); S.goals = { ...g, kcal: K, p: P, c: C, f: F, weekly: g.tdee ? (K - g.tdee) * 7 / 7700 : 0, auto: false, floored: false }; save('goals'); s.close(); redo(); toast('حُفظت أهدافك'); }));
+    s.buttons(!g.auto && btn('ghost', 'ارجع للمحسوبة', () => { recalc(); s.close(); redo(); }), btn('pri', 'حفظ', () => { const [K, P, C, F] = v(); if (!K || K < 800 || K > 8000) return toast('اكتب سعرات بين 800 و8000.', { bad: true }); if ([P, C, F].some(x => x == null || x > 1500)) return toast('اكتب البروتين والكارب والدهون بالجرام.', { bad: true }); S.goals = { ...g, kcal: K, p: P, c: C, f: F, weekly: g.tdee ? (K - g.tdee) * 7 / 7700 : 0, auto: false, floored: false }; save('goals'); s.close(); redo(); toast('حُفظت أهدافك'); }));
   } });
 }
 const sources = () => sheet({ title: 'مصادر القيم الغذائية', build: s => s.body.append(h('div', { class: 'srcs' },

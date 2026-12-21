@@ -34,6 +34,7 @@ export function sheet({ title, full, cls = '', onclose, build, actions }) {
   const wrap = h('div', { class: 'wrap', onclick: e => e.target === wrap && api.close() }, el);
   const api = {
     el, body, foot,
+    buttons: (...b) => foot.append(...b.filter(Boolean)), // append وحدها تكتب false نصًّا
     title: x => { t.textContent = x; },
     render() { body.replaceChildren(); foot.replaceChildren(); build(api); },
     close() {
