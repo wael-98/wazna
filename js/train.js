@@ -5,7 +5,7 @@ import { sheet, btn, ibtn, icon, chips, seg, field, toast, menu, confirm } from 
 import { e1rm, bestE, work, volume, loadBar } from './calc.js';
 import { EX, MUSCLES, PROGRAMS } from './exercises.js';
 import { barPlates, lineChart } from './visuals.js';
-import { guideCard, coupon, CODE } from './guide.js';
+import { guideCard } from './guide.js';
 
 const blank = () => ({ w: null, r: null, warm: false, done: false });
 const allEx = () => [...S.customEx, ...EX];
@@ -127,7 +127,6 @@ async function finish(s, redo) {
   sheet({ title: 'انتهى التمرين', build: q => {
     q.body.append(h('div', { class: 'stats' }, [['المدة', dur(w.end - w.start)], ['المجموعات', n0(doneSets(w))], ['الحجم', n0(volume(w)) + ' كجم']].map(([a, b]) => h('div', {}, h('small', {}, a), h('b', { class: 'num' }, b)))),
       prs.length ? h('div', { class: 'prs' }, h('h3', {}, 'أرقام جديدة'), prs.map(x => { const b = work(x).reduce((a, z) => (e1rm(z.w, z.r) > e1rm(a.w, a.r) ? z : a)); return h('p', {}, h('b', {}, exOf(x.eid).n), ` ${setText(b, exOf(x.eid).k)}`); })) : '');
-    if (CODE && S.workouts.length === 1) q.body.append(h('div', { class: 'card store first' }, h('p', {}, 'هذا أول تمرين تسجّله. لك كود خصم على دليل الحديد، وتجده لاحقًا في «حسابي».'), coupon()));
     const ask = changed && A.ex.length;
     q.buttons(ask && btn('line', r ? 'حدّث الجدول' : 'احفظه جدولًا', () => { const e = A.ex.map(x => ({ eid: x.eid, sets: Math.max(1, x.sets.length), rest: x.rest })); if (r) { r.ex = e; save('routines'); q.close(); redo(); toast(`حُدّث جدول ${r.name}`); } else { q.close(); routineEditor({ name: '', ex: e }, redo, true); } }), btn('pri', 'تم', () => q.close()));
   } });

@@ -58,7 +58,7 @@ export function meView(root, redo) {
   root.append(h('header', { class: 'top' }, h('div', {}, h('h1', {}, 'حسابي'))));
   root.append(summary(g));
   root.append(h('section', { class: 'card lst' }, li('bolt', 'الهدف', `${GOALS[p.goal].name}${p.goal !== 'keep' ? `، ${GOALS[p.goal].rates[p.rate] || ''}` : ''}`, () => goalSheet(redo)), li('user', 'بياناتي', `${n1(p.kg)} كجم، ${n0(p.cm)} سم`, () => profileSheet(redo)), li('edit', 'عدّل الأرقام يدويًا', g.auto ? 'محسوبة' : 'يدوية', () => manualSheet(redo)), li('water', 'هدف الماء', `${n0(waterGoal())} مل`, () => waterSheet(redo))));
-  root.append(guideCard('دليل رقمي بالعربي والإنجليزي للتمرين والتغذية. فيه برامج تمرين جاهزة، وشرح لحساب السعرات والبروتين، وأوراق متابعة. له نسخة للرجال ونسخة للنساء.'));
+  root.append(guideCard('دليل رقمي بالعربي والإنجليزي للتمرين والتغذية. فيه برامج تمرين جاهزة، وشرح لحساب السعرات والبروتين، وأوراق متابعة. له نسخة للرجال ونسخة للنساء.', true));
   root.append(h('h2', { class: 'sh2' }, 'المظهر'), seg([['auto', 'حسب الجوال'], ['light', 'فاتح'], ['dark', 'داكن']], S.settings.theme || 'auto', v => { S.settings.theme = v; save('settings'); applyTheme(); }, 'المظهر'));
   root.append(h('h2', { class: 'sh2' }, 'صوت انتهاء الراحة'), seg([[false, 'مفعّل'], [true, 'صامت']], !!S.settings.mute, v => { S.settings.mute = v; save('settings'); }, 'الصوت'));
   const lb = S.settings.lastBackup;
