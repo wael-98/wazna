@@ -5,6 +5,7 @@ import { todayView, ui, weightSheet, quickFood, gramSheet } from './today.js';
 import { trainView } from './train.js';
 import { progressView } from './progress.js';
 import { meView, onboarding, applyTheme } from './me.js';
+import { syncGoals } from './challenge.js';
 
 const app = document.getElementById('app'), view = h('main', { id: 'view' });
 const TABS = [['today', 'اليوم', 'today', todayView], ['train', 'التمرين', 'bar', trainView], ['progress', 'التقدم', 'chart', progressView], ['me', 'حسابي', 'user', meView]];
@@ -13,7 +14,7 @@ const go = (t, open) => { const same = t === tab && !open; tab = t; render({ ope
 
 function render(opts = {}) {
   if (!S.profile || !S.goals) { app.replaceChildren(); return onboarding(app, () => { tab = 'today'; ui.date = dkey(); render(); scrollTo(0, 0); }); }
-  const y = scrollY; view.replaceChildren(); view.dataset.tab = tab;
+  syncGoals(); const y = scrollY; view.replaceChildren(); view.dataset.tab = tab;
   TABS.find(t => t[0] === tab)[3](view, render, tab === 'train' ? opts : go);
   const b = ([id, n, ic]) => h('button', { type: 'button', 'aria-current': tab === id ? 'page' : null, onclick: () => go(id) }, icon(ic, 24), h('span', {}, n));
   app.replaceChildren(view, h('nav', { class: 'tabs', 'aria-label': 'الأقسام' }, TABS.slice(0, 2).map(b), h('button', { type: 'button', class: 'fab', 'aria-label': 'سجّل', onclick: add }, icon('plus', 28)), TABS.slice(2).map(b)));

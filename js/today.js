@@ -8,6 +8,7 @@ import { sum, trend, bestE, volume } from './calc.js';
 import { dayBar, weekStart, lastDays } from './visuals.js';
 import { foodPicker, editEntry, mealMenu, mealNow } from './food.js';
 import { exOf } from './store.js';
+import { challengeCard, dayTag } from './challenge.js';
 
 export const ui = { date: dkey(), hot: null };
 const WD = ['أحد', 'اثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت'];
@@ -15,7 +16,7 @@ const WD = ['أحد', 'اثنين', 'ثلاثاء', 'أربعاء', 'خميس', 
 export function todayView(root, rerender, go) {
   const d = ui.date, t = totals(d), g = S.goals, goal = S.profile.goal, left = g.kcal - t.k, list = day(d), now = dkey();
   const redo = () => rerender();
-  root.append(h('header', { class: 'top' }, h('div', {}, h('h1', {}, relDay(d)), h('small', {}, dayMonth(d))), d === now ? h('img', { src: 'icons/coin.svg', alt: 'دليل الحديد', class: 'coin', width: 44, height: 44 }) : btn('line sm', 'ارجع لليوم', () => { ui.date = now; redo(); })));
+  root.append(h('header', { class: 'top' }, h('div', {}, h('h1', {}, relDay(d)), h('small', {}, dayMonth(d) + dayTag(d))), d === now ? h('img', { src: 'icons/coin.svg', alt: 'دليل الحديد', class: 'coin', width: 44, height: 44 }) : btn('line sm', 'ارجع لليوم', () => { ui.date = now; redo(); })));
 
   const ws = weekStart(d), strip = h('div', { class: 'week' }, ibtn('right', 'الأسبوع السابق', () => { ui.date = addDays(d, -7); redo(); }, 'sm'));
   const days = h('div', { class: 'wd' });
@@ -48,12 +49,15 @@ export function todayView(root, rerender, go) {
       it.map(e => h('button', { type: 'button', class: 'ent', onclick: () => editEntry(d, e, redo) }, h('span', {}, e.name, h('small', {}, e.g ? `${n0(e.g)} جم` : 'إضافة سريعة')), h('b', {}, n0(e.k)))));
   })));
 
+  const on = S.challenges.some(c => c.state === 'on'), ch = () => root.append(challengeCard(d, redo, go));
+  if (on) ch();
   root.append(waterCard(d, redo));
   if (d === now && needBackup()) root.append(backupCard(redo));
 
   // البطاقات التابعة للهدف
   const cards = { cut: [weightCard, trainCard], keep: [avgCard, trainCard], bulk: [trainCard, weightCard] }[goal];
   for (const c of cards) root.append(c(redo, go));
+  if (!on) ch();
 }
 
 export function weightSheet(done, date = dkey()) {
@@ -89,7 +93,7 @@ export const gramSheet = done => { const date = ui.date; gramCalc({ date, meal: 
 function waterCard(d, redo) {
   const v = S.water[d] || 0, g = waterGoal();
   const put = x => { setWater(d, x); redo(); };
-  return h('section', { class: 'card water' }, h('div', {}, h('h3', {}, 'الماء'), h('b', { class: 'num' }, `${n0(v)} مل`), h('small', {}, v >= g ? 'اكتمل هدف اليوم' : `من ${n0(g)} مل`)),
+  return h('section', { class: 'card water' }, h('div', {}, h('h3', {}, 'الماء'), h('b', { class: 'num' }, `${n0(v)} مل`), h('small', {}, v >= g ? 'اكتمل هدف اليوم' : `من ${n0(g)}`)),
     h('div', { class: 'wb' }, ibtn('minus', 'أنقص كوب ماء', () => put(v - 250)), btn('line sm', 'كوب 250', () => put(v + 250), 'plus')),
     h('div', { class: 'mb' }, h('i', { class: 'bw', style: { width: Math.min(100, v / g * 100) + '%' } })));
 }

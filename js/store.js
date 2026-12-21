@@ -1,10 +1,10 @@
 import * as db from './db.js';
 import { dkey, uid, n1 } from './util.js';
-import { targets, sum, work } from './calc.js';
+import { targets, sum, work, GOALS } from './calc.js';
 import { EX } from './exercises.js';
 
-export const S = { profile: null, goals: null, settings: {}, days: {}, foods: [], recent: [], meals: [], routines: [], workouts: [], weights: [], customEx: [], water: {}, active: null };
-const LISTS = ['foods', 'recent', 'meals', 'routines', 'weights', 'customEx'];
+export const S = { profile: null, goals: null, settings: {}, days: {}, foods: [], recent: [], meals: [], routines: [], workouts: [], weights: [], customEx: [], challenges: [], water: {}, active: null };
+const LISTS = ['foods', 'recent', 'meals', 'routines', 'weights', 'customEx', 'challenges'];
 export const MEALS = { b: 'فطور', l: 'غداء', d: 'عشاء', s: 'سناك' };
 export const hooks = { fail: () => {} };
 
@@ -62,6 +62,12 @@ const DK = /^\d{4}-\d{2}-\d{2}$/;
 const cEntry = e => ({ id: str(e.id, 30) || uid(), meal: Object.hasOwn(MEALS, e.meal) ? e.meal : 's', fid: e.fid ? str(e.fid, 40) : null, name: str(e.name), g: num(e.g, 0, 1e5), qty: num(e.qty, 0, 1e5), unit: str(e.unit, 40), ug: num(e.ug, 0, 1e5), k: num(e.k, 0, 5e4), p: num(e.p, 0, 1e4), c: num(e.c, 0, 1e4), f: num(e.f, 0, 1e4) });
 const cEx = x => ({ eid: str(x.eid, 40), rest: num(x.rest, 0, 900), sets: arr(x.sets).map(s => ({ w: s.w == null ? null : num(s.w, 0, 2000), r: s.r == null ? null : num(s.r, 0, 5000), warm: !!s.warm, done: !!s.done })) });
 const cWk = x => ({ id: str(x.id, 30) || uid(), name: str(x.name), rid: x.rid ? str(x.rid, 30) : null, start: num(x.start, 0, 8e15), ...(x.end ? { end: num(x.end, 0, 8e15) } : {}), ex: arr(x.ex).map(cEx) });
+const cCh = c => ({
+  id: str(c.id, 30) || uid(), tpl: str(c.tpl, 10), name: str(c.name, 60), d: Math.round(num(c.d, 7, 365)), start: DK.test(c.start) ? c.start : '2026-01-01', goal: ['cut', 'bulk'].includes(c.goal) ? c.goal : null,
+  day: ['k', 'p', 'w'].filter(k => Array.isArray(c.day) && c.day.includes(k)), train: Math.round(num(c.train, 0, 7)), weigh: Math.round(num(c.weigh, 0, 7)), ...(c.kg0 && c.kg1 ? { kg0: num(c.kg0, 25, 400), kg1: num(c.kg1, 25, 400) } : {}),
+  g: arr(c.g).filter(x => DK.test(x.d)).map(x => ({ d: x.d, k: num(x.k, 500, 1e4), p: num(x.p, 0, 1e3), w: num(x.w, 0, 6000), t: Object.hasOwn(GOALS, x.t) ? x.t : 'keep' })),
+  state: ['on', 'done', 'quit'].includes(c.state) ? c.state : 'done', ...(DK.test(c.stop) ? { stop: c.stop } : {}), ...(c.res && typeof c.res === 'object' ? { res: { pct: num(c.res.pct, 0, 100) } } : {}),
+});
 const CLEAN = {
   profile: p => ({ sex: p.sex === 'f' ? 'f' : 'm', age: num(p.age, 10, 100), cm: num(p.cm, 100, 250), kg: num(p.kg, 25, 400), act: num(p.act, 1.1, 2), goal: ['cut', 'keep', 'bulk'].includes(p.goal) ? p.goal : 'keep', rate: num(p.rate, 0, 0.3), ...(p.tdee ? { tdee: num(p.tdee, 1000, 6000) } : {}) }),
   goals: g => ({ kcal: num(g.kcal, 500, 1e4), p: num(g.p, 0, 1e3), c: num(g.c, 0, 2e3), f: num(g.f, 0, 1e3), tdee: num(g.tdee, 0, 1e4), weekly: num(g.weekly, -5, 5), auto: !!g.auto, floored: !!g.floored, minor: !!g.minor }),
@@ -73,6 +79,7 @@ const CLEAN = {
   routines: l => arr(l).map(r => ({ id: str(r.id, 30), name: str(r.name), ex: arr(r.ex).map(x => ({ eid: str(x.eid, 40), sets: num(x.sets, 1, 12), rest: num(x.rest, 0, 900) })) })),
   weights: l => arr(l).filter(x => DK.test(x.d)).map(x => ({ d: x.d, kg: num(x.kg, 25, 400) })),
   customEx: l => arr(l).map(x => ({ id: str(x.id, 40), n: str(x.n), en: '', m: str(x.m, 20), k: ['wr', 'bw', 'time'].includes(x.k) ? x.k : 'wr', rest: num(x.rest, 0, 900), q: str(x.q, 20) })),
+  challenges: l => arr(l).slice(0, 200).map(cCh).filter(c => c.g.length && (c.day.length || c.train)),
   active: a => ({ ...cWk(a), restEnd: num(a.restEnd, 0, 8e15), restTotal: num(a.restTotal, 0, 900) }),
 };
 // يرمي خطأ إن لم يكن الملف نسخة صالحة، ولا يلمس البيانات الحالية قبل اكتمال الفحص
