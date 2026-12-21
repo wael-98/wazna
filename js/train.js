@@ -5,7 +5,6 @@ import { sheet, btn, ibtn, icon, chips, seg, field, toast, menu, confirm } from 
 import { e1rm, bestE, work, volume, loadBar } from './calc.js';
 import { EX, MUSCLES, PROGRAMS } from './exercises.js';
 import { barPlates, lineChart } from './visuals.js';
-import { guideCard } from './guide.js';
 
 const blank = () => ({ w: null, r: null, warm: false, done: false });
 const allEx = () => [...S.customEx, ...EX];
@@ -34,7 +33,6 @@ export function trainView(root, redo, opts = {}) {
     const box = h('div', { class: 'card hist' }), more = n => { box.replaceChildren(...S.workouts.slice(0, n).map(w => h('button', { type: 'button', class: 'ent', onclick: () => workoutSheet(w, redo) }, h('span', {}, w.name, h('small', {}, `${relDay(dkey(new Date(w.start)))} · ${dur(w.end - w.start)} · ${count(doneSets(w), 'مجموعة', 'مجموعتان', 'مجموعات')}`)), h('b', {}, n0(volume(w)), h('small', {}, ' كجم'))))); if (S.workouts.length > n) box.append(btn('ghost wide', 'أظهر أكثر', () => more(n + 20))); };
     more(8); root.append(box);
   }
-  root.append(guideCard('تبي برنامجًا مرتبًا؟ في الدليل برامج تمرين جاهزة لكل يوم، ومعها دليل تغذية وأوراق متابعة.'));
 }
 
 async function start(r, redo) {

@@ -1,5 +1,5 @@
 // يُولَّد من tools/build.mjs، لا تعدّله
-const CACHE = 'wazna-a6a66ff294ea';
+const CACHE = 'wazna-623f54e8be28';
 const FILES = ["./","css/app.css","fonts/alexandria-arabic-700.woff2","fonts/alexandria-latin-700.woff2","fonts/plex-arabic-400.woff2","fonts/plex-arabic-600.woff2","fonts/plex-latin-400.woff2","fonts/plex-latin-600.woff2","icons/apple-touch-icon.png","icons/coin.svg","icons/icon-192.png","icons/icon-512.png","icons/maskable-512.png","index.html","js/calc.js","js/challenge-math.js","js/challenge.js","js/db.js","js/exercises.js","js/food.js","js/foods.js","js/gram.js","js/guide.js","js/main.js","js/me.js","js/online.js","js/parse.js","js/progress.js","js/store.js","js/today.js","js/train.js","js/ui.js","js/util.js","js/visuals.js","manifest.webmanifest","vendor/zxing-reader.js","vendor/zxing_reader.wasm"];
 // cache: 'reload' حتى لا يأخذ ملفًا قديمًا من ذاكرة المتصفح
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
