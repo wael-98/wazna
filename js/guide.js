@@ -20,7 +20,7 @@ export const guideCard = (text, code) => h('section', { class: 'card store' },
 
 export const about = () => sheet({ title: 'عن وزنة', build: s => s.body.append(
   h('div', { class: 'shd abt' }, h('img', { src: 'icons/coin.svg', alt: '', width: 56, height: 56 }), h('div', {}, h('h2', {}, 'وزنة'), h('small', {}, 'من دليل الحديد'))),
-  h('p', { class: 'txt' }, 'تطبيق مجاني لمتابعة الأكل والتمارين والوزن.'),
+  h('p', { class: 'txt' }, 'تطبيق لمتابعة الأكل والتمارين والوزن.'),
   h('h3', { class: 'sh2' }, 'بياناتك'),
   h('p', { class: 'txt' }, 'ما تسجّله يبقى في جوالك. لا حساب ولا إعلانات، ولا يصلنا منه شيء.'),
   h('p', { class: 'txt' }, 'إذا بحثت عن منتج في الإنترنت أو مسحت باركوده، يُرسل نص البحث أو رقم الباركود وحده إلى Open Food Facts.'),
