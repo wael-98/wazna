@@ -40,6 +40,19 @@ small{font-size:.8rem;color:var(--mute)}
 .sky{position:relative;overflow:hidden;color:#fff;background:linear-gradient(var(--s1),var(--s2))}.sky svg{display:block}.sky small{color:#d5e3ff}
 .rf{fill:var(--rf)}.lf2{fill:var(--rf2)}.rn{fill:var(--rn)}.cap{fill:var(--cap)}.ln2{fill:var(--rn2)}
 .ridge{position:absolute;right:0;bottom:0;width:100%}.bird{position:absolute}
+/* حركة الصقر: رفرفتان ثم تحليق. الريش الجديد يرفعه. نقاط الدوران من رسمه في falcon.js */
+.bird,.fly svg{overflow:visible}
+@media (prefers-reduced-motion:no-preference){
+.wg{animation:flap 7s ease-in-out infinite;transform-origin:10px -4px}.wt{animation:tip 7s ease-in-out infinite;transform-origin:98px -40px}.fb{animation:hover 7s ease-in-out infinite}.tl{animation:tail 7s ease-in-out infinite;transform-origin:0 36px}.ey{animation:blink 7s linear infinite;transform-origin:-7px -7px}
+.up .fb{animation:lift 1.7s cubic-bezier(.3,.7,.3,1),hover 7s 1.7s ease-in-out infinite}
+@keyframes flap{0%,100%{transform:rotate(0)}5%{transform:rotate(17deg)}11%{transform:rotate(-6deg)}17%{transform:rotate(16deg)}24%{transform:rotate(-4deg)}32%{transform:rotate(1.5deg)}55%{transform:rotate(-2.5deg)}78%{transform:rotate(1.5deg)}}
+@keyframes tip{0%,100%{transform:rotate(0)}3%{transform:rotate(-9deg)}8%{transform:rotate(8deg)}14%{transform:rotate(-9deg)}20%{transform:rotate(7deg)}28%{transform:rotate(-2deg)}58%{transform:rotate(2.5deg)}80%{transform:rotate(-1.5deg)}}
+@keyframes hover{0%,100%{transform:translateY(0)}5%{transform:translateY(-6px)}11%{transform:translateY(2px)}17%{transform:translateY(-6px)}24%{transform:translateY(1px)}55%{transform:translateY(-2.5px)}78%{transform:translateY(1.5px)}}
+@keyframes tail{0%,100%{transform:scaleX(1)}5%,17%{transform:scaleX(1.14)}11%{transform:scaleX(.92)}24%{transform:scaleX(.97)}60%{transform:scaleX(1.05)}}
+@keyframes blink{0%,40%,42.5%,83%,85.5%,100%{transform:scaleY(1)}41.2%,84.2%{transform:scaleY(.08)}}
+@keyframes lift{0%{transform:translateY(0)}35%{transform:translateY(-15px)}100%{transform:translateY(0)}}
+}
+.off *,.lock #app .sky *{animation-play-state:paused!important}
 .top{margin:0 -16px;height:calc(var(--st) + 124px);padding:calc(var(--st) + 18px) 18px 0}.top .bird{width:176px;left:14px;bottom:26px}.top h1{position:relative}
 .card{background:var(--card);padding:16px;clip-path:polygon(22px 0,100% 0,100% 100%,0 100%,0 22px)}
 a.btn{color:inherit;text-decoration:none}a.pri{color:var(--on)}
@@ -67,7 +80,7 @@ a.btn{color:inherit;text-decoration:none}a.pri{color:var(--on)}
 .wd .now small{color:var(--ink);font-weight:600}.wd .on{background:var(--act);color:var(--on);clip-path:var(--sl2)}.wd .on small{color:inherit!important}.wd .on i{background:linear-gradient(to left,#fff calc(var(--v)*100%),rgba(255,255,255,.3) 0)}
 
 /* اليوم */
-.hero{margin:0 -16px;height:calc(var(--st) + 364px)}.hero .bird{width:min(100%,430px);left:50%;transform:translateX(-50%);top:calc(var(--st) + 68px)}
+.hero{margin:0 -16px;height:calc(var(--st) + 364px)}.hero .bird{width:min(100%,430px);left:50%;transform:translateX(-50%);top:calc(var(--st) + 73px)}
 .hero header{position:absolute;inset:calc(var(--st) + 16px) 18px auto;display:flex;justify-content:space-between;align-items:center;gap:10px}.hero small{font-size:.92rem;display:block}.old h1{font-size:1.4rem;white-space:nowrap}.hero .line{background:rgba(255,255,255,.18);color:#fff}
 .hn{position:absolute;right:18px;top:calc(var(--st) + 192px)}.hn strong{display:block;font:900 4.3rem/1 var(--n)}.hn.long{top:calc(var(--st) + 210px)}.hn.long strong{font-size:3.1rem}.hn span,.hp span{display:block;font-weight:600;line-height:1.5}.hn span{margin-top:3px}
 .hp{position:absolute;left:18px;top:calc(var(--st) + 214px);text-align:left}.hp b{display:block;font:900 2.4rem/1.15 var(--n)}.hp span{font-size:.94rem}
@@ -178,5 +191,5 @@ input::placeholder{color:var(--mute);opacity:.75}input[type=search]::-webkit-sea
 .inst{display:grid;gap:16px}.steps{padding-right:22px;display:grid;gap:10px}.steps li::marker{font:900 1rem var(--n)}
 @media (max-width:350px){.hn{top:calc(var(--st) + 206px)}.hn strong{font-size:3.6rem}.hn.long{top:calc(var(--st) + 214px)}.hn.long strong{font-size:2.6rem}.old h1{font-size:1.1rem}.hero .btn.sm{padding:0 11px;font-size:.82rem}.top .bird{width:150px}.chips button{padding:0 14px}.macros{gap:10px}.btn{padding:0 15px}.btn.sm{padding:0 14px}.water .num{font-size:1.1rem;margin:0}.water small{display:block}.water .btn.sm{padding:0 11px}.water .ib{width:36px}}
 /* الجوال القصير: يصغر الصقر حتى تبقى قائمة الأكلات في أول شاشة */
-@media (max-height:700px){.hero{height:calc(var(--st) + 312px)}.hero .bird{width:min(78%,430px);top:calc(var(--st) + 56px)}.hn{top:calc(var(--st) + 146px)}.hn.long{top:calc(var(--st) + 172px)}.hp{top:calc(var(--st) + 166px)}.top{height:calc(var(--st) + 112px)}}
+@media (max-height:700px){.hero{height:calc(var(--st) + 312px)}.hero .bird{width:min(76%,430px);top:calc(var(--st) + 63px)}.hn{top:calc(var(--st) + 146px)}.hn.long{top:calc(var(--st) + 172px)}.hp{top:calc(var(--st) + 166px)}.top{height:calc(var(--st) + 112px)}}
 .toast{pointer-events:none}.toast button{pointer-events:auto}
