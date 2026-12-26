@@ -8,11 +8,12 @@ import { MUSCLES } from './exercises.js';
 import { weightSheet } from './today.js';
 import { exerciseSheet } from './train.js';
 import { challengeSection } from './challenge.js';
+import { pageTop } from './sky.js';
 
 const st = { range: 90, ex: null };
 export function progressView(root, redo, go) {
   const now = dkey();
-  root.append(h('header', { class: 'top' }, h('div', {}, h('h1', {}, 'التقدم'))));
+  root.append(pageTop('التقدم'));
   root.append(...challengeSection(redo, go));
 
   // الوزن

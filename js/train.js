@@ -5,6 +5,7 @@ import { sheet, btn, ibtn, icon, chips, seg, field, toast, menu, confirm } from 
 import { e1rm, bestE, work, volume, loadBar } from './calc.js';
 import { EX, MUSCLES, PROGRAMS } from './exercises.js';
 import { barPlates, lineChart } from './visuals.js';
+import { pageTop } from './sky.js';
 
 const blank = () => ({ w: null, r: null, warm: false, done: false });
 const allEx = () => [...S.customEx, ...EX];
@@ -12,7 +13,7 @@ const doneSets = w => w.ex.reduce((a, x) => a + work(x).length, 0);
 
 export function trainView(root, redo, opts = {}) {
   if (S.active && opts.open) openActive(redo);
-  root.append(h('header', { class: 'top' }, h('div', {}, h('h1', {}, 'التمرين'))));
+  root.append(pageTop('التمرين'));
   if (S.active) root.append(h('button', { type: 'button', class: 'card live', onclick: () => openActive(redo) }, h('span', {}, h('b', {}, S.active.name), h('small', {}, `بدأ ${relDay(dkey(new Date(S.active.start)))} · ${count(doneSets(S.active), 'مجموعة', 'مجموعتان', 'مجموعات')}`)), h('i', {}, 'أكمل'), icon('left', 18)));
   else root.append(btn('pri wide', 'ابدأ تمرينًا فارغًا', () => start({ name: 'تمرين حر', ex: [] }, redo), 'play'));
 

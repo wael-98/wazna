@@ -4,21 +4,22 @@ import { S, save, recalc, setWeight, exportData, checkBackup, restore, wipe, wat
 import { sheet, btn, icon, seg, field, toast, confirm } from './ui.js';
 import { ACT, GOALS, targets } from './calc.js';
 import { guideCard, about } from './guide.js';
+import { pageTop, bird, ridge } from './sky.js';
 
 export const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 export const installed = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 export function applyTheme() {
   const t = S.settings.theme || 'auto', dark = t === 'dark' || (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-  document.querySelector('meta[name=theme-color]').content = dark ? '#1a1431' : '#f6efea';
+  document.querySelector('meta[name=theme-color]').content = dark ? '#040b22' : '#0c2f9e';
 }
 const opt = (sel, on, t, sub) => h('button', { type: 'button', class: 'opt', role: 'radio', 'aria-checked': String(sel), onclick: on }, h('span', {}, h('b', {}, t), sub && h('small', {}, sub)), icon('check', 20));
 const num = (f, a, b, msg) => { const v = parseNum(f.inp.value); if (v == null || v < a || v > b) { toast(msg, { bad: true }); f.inp.focus(); return null; } return v; };
 
 // أسماء الأزرار من صفحتي المساعدة الرسميتين لـ Apple وGoogle
 const STEPS = {
-  ios: ['افتح الرابط في Safari. إذا فتحته من إنستقرام أو تيك توك فاختر من قائمته «فتح في المتصفح».', 'اضغط زر المشاركة، وهو مربع فيه سهم للأعلى. إن لم تجده فهو داخل زر القائمة بجانب عنوان الموقع.', 'انزل واختر «إضافة إلى الشاشة الرئيسية».', 'اترك خيار «فتح كتطبيق ويب» مفعّلًا، ثم اضغط «إضافة».', 'افتح «وزنة» من الأيقونة وأدخل بياناتك هناك.'],
-  android: ['افتح الرابط في Chrome. إذا فتحته من إنستقرام أو تيك توك فاختر من قائمته «فتح في المتصفح».', 'اضغط النقاط الثلاث بجانب عنوان الموقع.', 'اختر «التثبيت وإنشاء اختصار». في النسخ الأقدم اسمه «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».', 'اضغط «تثبيت».', 'افتح «وزنة» من الأيقونة.'],
+  ios: ['افتح الرابط في Safari. إذا فتحته من إنستقرام أو تيك توك فاختر من قائمته «فتح في المتصفح».', 'اضغط زر المشاركة، وهو مربع فيه سهم للأعلى. إن لم تجده فهو داخل زر القائمة بجانب عنوان الموقع.', 'انزل واختر «إضافة إلى الشاشة الرئيسية».', 'اترك خيار «فتح كتطبيق ويب» مفعّلًا، ثم اضغط «إضافة».', 'افتح «شامخ» من الأيقونة وأدخل بياناتك هناك.'],
+  android: ['افتح الرابط في Chrome. إذا فتحته من إنستقرام أو تيك توك فاختر من قائمته «فتح في المتصفح».', 'اضغط النقاط الثلاث بجانب عنوان الموقع.', 'اختر «التثبيت وإنشاء اختصار». في النسخ الأقدم اسمه «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».', 'اضغط «تثبيت».', 'افتح «شامخ» من الأيقونة.'],
 };
 export const installSteps = () => {
   const list = h('ol', { class: 'steps' }), show = k => list.replaceChildren(...STEPS[k].map(x => h('li', {}, x))), k = isIOS ? 'ios' : 'android';
@@ -33,10 +34,10 @@ export function onboarding(root, done) {
     const next = (t, on, back) => box.append(h('div', { class: 'onf' }, back && btn('ghost', 'رجوع', () => { step--; draw(); }), btn('pri', t, on)));
     if (step > 1) box.append(h('div', { class: 'dots', 'aria-label': `الخطوة ${step - 1} من 3` }, [2, 3, 4].map(i => h('i', { class: i <= step ? 'on' : '' }))));
     if (step === 0) {
-      box.append(h('img', { src: 'icons/icon-192.png', alt: '', class: 'logo' }), h('h1', {}, 'ثبّت وزنة أولًا'), h('p', { class: 'txt' }, 'التطبيق على الشاشة الرئيسية له ذاكرة منفصلة عن Safari. ما تسجّله هنا لا ينتقل إليه.'), installSteps());
+      box.append(h('img', { src: 'icons/shamikh-192.png', alt: '', class: 'logo' }), h('h1', {}, 'ثبّت شامخ أولًا'), h('p', { class: 'txt' }, 'التطبيق على الشاشة الرئيسية له ذاكرة منفصلة عن Safari. ما تسجّله هنا لا ينتقل إليه.'), installSteps());
       next('أكمل في المتصفح', () => { step = 1; draw(); });
     } else if (step === 1) {
-      box.append(h('img', { src: 'icons/icon-192.png', alt: '', class: 'logo' }), h('h1', {}, 'وزنة'), h('p', { class: 'by' }, 'من دليل الحديد'), h('p', { class: 'txt' }, 'سجّل أكلك وتمارينك ووزنك في مكان واحد. بياناتك تبقى في جوالك، بلا حساب وبلا إعلانات.'));
+      box.append(h('div', { class: 'onsky sky' }, ridge(), bird()), h('h1', { class: 'brand' }, 'شامخ'), h('p', { class: 'by' }, 'من دليل الحديد'), h('p', { class: 'txt' }, 'سجّل أكلك وتمارينك ووزنك في مكان واحد. بياناتك تبقى في جوالك، بلا حساب وبلا إعلانات.'));
       next('ابدأ', () => { step = 2; draw(); });
       box.append(btn('ghost', 'عندي نسخة احتياطية', () => importFile(done)));
     } else if (step === 2) {
@@ -63,7 +64,7 @@ const summary = t => h('div', { class: 'card sumry' }, h('div', { class: 'hl' },
 const li = (ic, t, v, on, bad) => h('button', { type: 'button', class: 'li' + (bad ? ' bad' : ''), onclick: on }, icon(ic, 20), h('span', {}, t), v && h('em', {}, v), icon('left', 16));
 export function meView(root, redo) {
   const p = S.profile, g = S.goals;
-  root.append(h('header', { class: 'top' }, h('div', {}, h('h1', {}, 'حسابي'))));
+  root.append(pageTop('حسابي'));
   root.append(summary(g));
   root.append(h('section', { class: 'card lst' }, li('bolt', 'الهدف', `${GOALS[p.goal].name}${p.goal !== 'keep' ? `، ${GOALS[p.goal].rates[p.rate] || ''}` : ''}`, () => goalSheet(redo)), li('user', 'بياناتي', `${n1(p.kg)} كجم، ${n0(p.cm)} سم`, () => profileSheet(redo)), li('edit', 'عدّل الأرقام يدويًا', g.auto ? 'محسوبة' : 'يدوية', () => manualSheet(redo)), li('water', 'هدف الماء', `${n0(waterGoal())} مل`, () => waterSheet(redo))));
   root.append(guideCard('دليل رقمي بالعربي والإنجليزي للتمرين والتغذية. فيه برامج تمرين جاهزة، وشرح لحساب السعرات والبروتين، وأوراق متابعة. له نسخة للرجال ونسخة للنساء.'));
@@ -72,7 +73,7 @@ export function meView(root, redo) {
   const lb = S.settings.lastBackup;
   root.append(h('h2', { class: 'sh2' }, 'النسخة الاحتياطية'), h('p', { class: 'txt' }, 'بياناتك محفوظة في هذا الجوال وحده. حذف التطبيق يحذفها، فاحفظ نسخة في «الملفات» كل فترة.'),
     h('section', { class: 'card lst' }, li('share', 'صدّر نسخة', lb ? ago(dkey(new Date(lb))) : 'لم تُصدَّر', () => exportFile(redo)), li('file', 'استورد نسخة', '', () => importFile(redo)), li('trash', 'امسح كل البيانات', '', async () => { if (await confirm('مسح كل البيانات', 'تُحذف وجباتك وتمارينك وأوزانك من هذا الجوال، ولا يمكن استرجاعها إلا من نسخة احتياطية.', 'امسح الكل', true)) { await wipe(); applyTheme(); redo(); } }, true)));
-  root.append(h('section', { class: 'card lst' }, !installed() && li('plus', 'خطوات التثبيت', '', () => sheet({ title: 'تثبيت التطبيق', build: s => s.body.append(installSteps()) })), li('meal', 'مصادر القيم الغذائية', '', sources), li('user', 'عن وزنة', '', about)));
+  root.append(h('section', { class: 'card lst' }, !installed() && li('plus', 'خطوات التثبيت', '', () => sheet({ title: 'تثبيت التطبيق', build: s => s.body.append(installSteps()) })), li('meal', 'مصادر القيم الغذائية', '', sources), li('user', 'عن شامخ', '', about)));
   root.append(h('p', { class: 'note mid' }, 'الأرقام تقديرية للمتابعة الشخصية، ولا تغني عن الطبيب أو أخصائي التغذية. من لديه حالة صحية يراجع طبيبه أولًا.'));
 }
 function waterSheet(redo) {
@@ -113,7 +114,7 @@ const sources = () => sheet({ title: 'مصادر القيم الغذائية', b
   h('h3', {}, 'الحسابات'), h('p', {}, 'الحرق الأساسي من معادلة Mifflin–St Jeor (1990)، وأعلى تكرار واحد من معادلة Epley، وتغير كيلو من الوزن يعادل نحو 7700 سعرة.')) ) });
 
 export async function exportFile(redo) {
-  const name = `wazna-${dkey()}.json`, txt = JSON.stringify(await exportData()), ok = () => { S.settings.lastBackup = Date.now(); save('settings'); redo(); toast('صُدّرت النسخة'); };
+  const name = `shamikh-${dkey()}.json`, txt = JSON.stringify(await exportData()), ok = () => { S.settings.lastBackup = Date.now(); save('settings'); redo(); toast('صُدّرت النسخة'); };
   const file = new File([txt], name, { type: 'application/json' });
   if (navigator.canShare?.({ files: [file] })) { try { await navigator.share({ files: [file] }); ok(); return; } catch (e) { if (e.name === 'AbortError') return; } }
   const a = h('a', { href: URL.createObjectURL(file), download: name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 30000); ok();
@@ -121,7 +122,7 @@ export async function exportFile(redo) {
 function importFile(done) {
   const i = h('input', { type: 'file', accept: '.json,application/json', hidden: true, onchange: async () => {
     const f = i.files[0]; i.remove(); if (!f) return;
-    let r; try { if (f.size > 5e7) throw 0; r = checkBackup(JSON.parse(await f.text())); } catch { return toast('هذا الملف ليس نسخة من وزنة، أو أنه تالف.', { bad: true }); }
+    let r; try { if (f.size > 5e7) throw 0; r = checkBackup(JSON.parse(await f.text())); } catch { return toast('هذا الملف ليس نسخة من شامخ، أو أنه تالف.', { bad: true }); }
     const { days, workouts, weights } = r.info;
     if (!await confirm('استيراد النسخة', `في الملف: أيام مسجّلة ${n0(days)}، تمارين ${n0(workouts)}، قياسات وزن ${n0(weights)}.${S.profile ? ' تحل محل كل بياناتك الحالية.' : ''}`, 'استورد', !!S.profile)) return;
     try { await restore(r.data); applyTheme(); done(); toast('استُوردت النسخة'); } catch { toast('تعذّر الاستيراد. بياناتك السابقة كما هي.', { bad: true }); }

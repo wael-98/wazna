@@ -1,31 +1,7 @@
-// الرسوم: بار اليوم، بار التمرين، خط الوزن، أعمدة السعرات
+// الرسوم: بار التمرين، خط الوزن، أعمدة السعرات
 import { h, n0, n1, dayMonthS, diffDays, addDays, kdate } from './util.js';
 
 const R = (x, y, w, ht, rx, cls, extra) => h('rect', { x, y, width: Math.max(0, w), height: Math.max(0, ht), rx, class: cls, ...extra });
-
-// بار اليوم: كل وجبة قرص. عرض القرص سعراتها، وألوانه نسب البروتين والكارب والدهون
-export function dayBar(groups, goal) {
-  const W = 350, H = 128, top = 8, ph = 92, mid = top + ph / 2, start = W - 46, end = 8, len = start - end;
-  const eaten = groups.reduce((a, g) => a + g.k, 0), scale = len / Math.max(goal, eaten, 1);
-  const el = h('svg', { viewBox: `0 0 ${W} ${H}`, class: 'daybar', role: 'img', 'aria-label': `أكلت ${n0(eaten)} من ${n0(goal)} سعرة. ` + groups.map(g => `${g.name} ${n0(g.k)}`).join('، ') });
-  el.append(R(W - 34, mid - 5, 40, 10, 2, 'steel'), R(end, mid - 8, len + 4, 16, 4, 'steel'), R(end - 5, mid - 11, 7, 22, 2.5, 'steel2'), R(W - 46, mid - 19, 14, 38, 4, 'steel2'));
-  let x = start - 2, lastLabel = W;
-  for (const g of groups) {
-    const w = g.k * scale; if (w < 1) continue;
-    const pw = Math.max(5, w - 2), gEl = h('g', { class: 'plate', style: { '--d': `${(W - x) * 0.6}ms` } });
-    const parts = [['p', g.p * 4], ['c', g.c * 4], ['f', g.f * 9]].filter(q => q[1] > 0), tot = parts.reduce((a, q) => a + q[1], 0);
-    const px = x - pw;
-    if (!tot) gEl.append(R(px, top, pw, ph, 4, 'mnone'));
-    let y = top;
-    parts.forEach(([m, v], i) => { const hh = v / tot * (ph - 2 * (parts.length - 1)); gEl.append(R(px, y, pw, hh, Math.min(4, pw / 2, hh / 2), 'm' + m)); y += hh + 2; });
-    el.append(gEl);
-    const c = px + pw / 2;
-    if (pw > 26 && lastLabel - c > 36) { el.append(h('text', { x: c, y: H - 10, class: 'lbl', 'text-anchor': 'middle' }, g.name)); lastLabel = c; }
-    x -= w;
-  }
-  if (eaten > goal) { const gx = start - goal * scale; el.append(h('line', { x1: gx, x2: gx, y1: 0, y2: top + ph + 8, class: 'goalline' })); if (lastLabel - gx > 34 || lastLabel === W) el.append(h('text', { x: Math.max(16, gx), y: H - 10, class: 'lbl', 'text-anchor': 'middle' }, 'الهدف')); }
-  return el;
-}
 
 // أوزان البار بألوان الأقراص الأولمبية
 const PS = { 25: [100, 17, 'w25'], 20: [100, 15, 'w20'], 15: [88, 14, 'w15'], 10: [74, 13, 'w10'], 5: [54, 11, 'w5'], 2.5: [42, 9, 'w2'], 1.25: [34, 8, 'w1'] };

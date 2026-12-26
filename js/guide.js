@@ -1,4 +1,4 @@
-// ما يصل التطبيق بدليل الحديد: كرت المتجر وكود الخصم وصفحة «عن وزنة»
+// ما يصل التطبيق بدليل الحديد: كرت المتجر وكود الخصم وصفحة «عن شامخ»
 import { h } from './util.js';
 import { sheet, btn, icon, toast } from './ui.js';
 
@@ -18,8 +18,8 @@ export const guideCard = text => h('section', { class: 'card store' },
   CODE && coupon(),
   link('btn pri wide', STORE, icon('bag', 20), 'زر المتجر'));
 
-export const about = () => sheet({ title: 'عن وزنة', build: s => s.body.append(
-  h('div', { class: 'shd abt' }, h('img', { src: 'icons/coin.svg', alt: '', width: 56, height: 56 }), h('div', {}, h('h2', {}, 'وزنة'), h('small', {}, 'من دليل الحديد'))),
+export const about = () => sheet({ title: 'عن شامخ', build: s => s.body.append(
+  h('div', { class: 'shd abt' }, h('img', { src: 'icons/shamikh-192.png', alt: '', width: 56, height: 56 }), h('div', {}, h('h2', {}, 'شامخ'), h('small', {}, 'من دليل الحديد'))),
   h('p', { class: 'txt' }, 'تطبيق لمتابعة الأكل والتمارين والوزن.'),
   h('h3', { class: 'sh2' }, 'بياناتك'),
   h('p', { class: 'txt' }, 'ما تسجّله يبقى في جوالك. لا حساب ولا إعلانات، ولا يصلنا منه شيء.'),

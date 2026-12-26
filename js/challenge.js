@@ -5,6 +5,7 @@ import { sheet, btn, icon, seg, field, toast, confirm, closeAll } from './ui.js'
 import { GOALS, targets, work } from './calc.js';
 import { lineChart } from './visuals.js';
 import { TPL, MEDALS, TASK, RANGE, PROT, review, goalAt, kgLimits, avgKg, endOf } from './challenge-math.js';
+import { flight } from './sky.js';
 import { ui } from './today.js';
 
 const active = () => S.challenges.find(c => c.state === 'on');
@@ -64,7 +65,7 @@ export function challengeCard(d, redo, go) {
   const at = d >= c.start && d <= now ? d : now, x = r.days.find(q => q.d === at);
   return h('button', { type: 'button', class: 'card chc', onclick: () => detail(c, redo, go) },
     h('span', { class: 'cht' }, h('b', {}, c.name), h('small', {}, x.s === 'full' && x.t.length ? 'اكتمل اليوم' : `اليوم ${r.no} من ${c.d}`)),
-    marks(c, r, at), h('span', { class: 'chp' }, h('span', { class: 'mb' }, h('i', { class: 'bw', style: { width: r.pct + '%' } })), h('small', {}, `${r.pct}% من الهدف`)));
+    marks(c, r, at), h('span', { class: 'chp' }, h('span', { class: 'mb' }, h('i', { class: 'bw', style: { width: r.pct + '%' } })), h('small', {}, `${r.pct}% من الهدف`)), flight(r.days.indexOf(x) + 1, c.d));
 }
 
 // قائمة التحديات

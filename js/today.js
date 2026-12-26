@@ -5,18 +5,26 @@ import { gramCalc } from './gram.js';
 import { exportFile } from './me.js';
 import { icon, ibtn, btn, field, sheet, toast } from './ui.js';
 import { sum, trend, bestE, volume } from './calc.js';
-import { dayBar, weekStart, lastDays } from './visuals.js';
+import { weekStart, lastDays } from './visuals.js';
+import { bird, ridge } from './sky.js';
 import { foodPicker, editEntry, mealMenu, mealNow } from './food.js';
 import { exOf } from './store.js';
 import { challengeCard, dayTag } from './challenge.js';
 
-export const ui = { date: dkey(), hot: null };
+export const ui = { date: dkey() };
 const WD = ['أحد', 'اثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت'];
 
 export function todayView(root, rerender, go) {
   const d = ui.date, t = totals(d), g = S.goals, goal = S.profile.goal, left = g.kcal - t.k, list = day(d), now = dkey();
   const redo = () => rerender();
-  root.append(h('header', { class: 'top' }, h('div', {}, h('h1', {}, relDay(d)), h('small', {}, dayMonth(d) + dayTag(d))), d === now ? h('img', { src: 'icons/coin.svg', alt: 'دليل الحديد', class: 'coin', width: 44, height: 44 }) : btn('line sm', 'ارجع لليوم', () => { ui.date = now; redo(); })));
+  // الصقر: الجناحان للسعرات والذيل للبروتين
+  const near = t.k > 0 && Math.abs(left) <= g.kcal * 0.05, num = n0(Math.abs(left)), old = d !== now, far = old && relDay(d).includes(' ');
+  const msg = left >= 0 ? { cut: 'سعرة باقية لك', keep: 'سعرة باقية', bulk: 'سعرة ناقصة لهدفك' }[goal] : { cut: 'سعرة فوق الهدف', keep: 'سعرة فوق الهدف', bulk: 'سعرة زيادة على هدفك' }[goal];
+  const date = h('small', {}, far ? dayTag(d).replace(' · ', '') : dayMonth(d) + dayTag(d));
+  root.append(h('section', { class: 'hero sky' + (old ? ' old' : '') }, ridge(), bird(t.k / g.kcal, t.p / (g.p || 1), d, `أكلت ${n0(t.k)} من ${n0(g.kcal)} سعرة، و${n0(t.p)} من ${n0(g.p)} جم بروتين`),
+    h('header', {}, h('div', {}, h('h1', {}, relDay(d)), old && date), old ? btn('line sm', 'ارجع لليوم', () => { ui.date = now; redo(); }) : date),
+    h('div', { class: 'hn' + (num.length > 3 ? ' long' : '') }, h('strong', {}, num), h('span', {}, msg), h('small', {}, list.length ? `أكلت ${n0(t.k)} من ${n0(g.kcal)}` : 'كل وجبة تلوّن ريش الصقر')),
+    h('div', { class: 'hp' }, h('b', {}, n0(t.p)), h('span', {}, `من ${n0(g.p)} بروتين`), near && h('small', { class: 'ok' }, icon('check', 16), 'ضمن الهدف'))));
 
   const ws = weekStart(d), strip = h('div', { class: 'week' }, ibtn('right', 'الأسبوع السابق', () => { ui.date = addDays(d, -7); redo(); }, 'sm'));
   const days = h('div', { class: 'wd' });
@@ -27,19 +35,9 @@ export function todayView(root, rerender, go) {
   strip.append(days, ibtn('left', 'الأسبوع التالي', () => { ui.date = addDays(d, 7) > now ? now : addDays(d, 7); redo(); }, 'sm' + (addDays(ws, 7) > now ? ' off' : '')));
   root.append(strip);
 
-  // الرقم الرئيسي
-  const groups = Object.entries(MEALS).map(([k, name]) => ({ id: k, name, ...sum(list.filter(e => e.meal === k)) })).filter(x => x.k > 0);
-  const near = Math.abs(left) <= g.kcal * 0.05;
-  const msg = left >= 0 ? { cut: 'سعرة باقية لك', keep: 'سعرة باقية', bulk: 'سعرة ناقصة لهدفك' }[goal] : { cut: 'سعرة فوق الهدف', keep: 'سعرة فوق الهدف', bulk: 'سعرة زيادة على هدفك' }[goal];
-  root.append(h('section', { class: 'hero' },
-    h('div', { class: 'hn' }, h('strong', {}, n0(Math.abs(left))), h('div', {}, h('span', {}, msg), h('small', {}, `أكلت ${n0(t.k)} من ${n0(g.kcal)}`))),
-    near && t.k > 0 && h('span', { class: 'ok' }, icon('check', 16), 'ضمن الهدف'),
-    dayBar(groups, g.kcal),
-    !list.length && h('p', { class: 'barhint' }, 'البار فاضي. كل وجبة تسجّلها تضيف قرصًا.')));
-
   // الماكروز
   const order = goal === 'bulk' ? ['p', 'c', 'f'] : ['p', 'f', 'c'], nm = { p: 'بروتين', c: 'كارب', f: 'دهون' };
-  root.append(h('section', { class: 'macros' }, order.map(m => h('div', {}, h('span', {}, h('i', { class: 'd' + m }), nm[m]), h('b', {}, n0(t[m]), h('small', {}, ` / ${n0(g[m])}`)), h('div', { class: 'mb' }, h('i', { class: 'b' + m, style: { width: Math.min(100, t[m] / (g[m] || 1) * 100) + '%' } })), h('small', {}, t[m] < g[m] ? `باقي ${n0(g[m] - t[m])} جم` : 'اكتمل')))));
+  root.append(h('section', { class: 'macros' }, order.map(m => h('div', {}, h('span', {}, h('i', { class: 'd' + m }), nm[m]), h('b', {}, n0(t[m]), h('small', {}, ` / ${n0(g[m])}`)), h('div', { class: 'mb' }, h('i', { class: 'b' + m, style: { width: Math.min(100, t[m] / (g[m] || 1) * 100) + '%' } })), h('small', {}, Math.round(t[m]) < Math.round(g[m]) ? `باقي ${n0(g[m] - t[m])} جم` : 'اكتمل')))));
 
   // الوجبات
   root.append(h('div', { class: 'addrow' }, btn('pri foods', 'قائمة الأكلات', () => foodPicker(d, mealNow(), redo), 'meal'), btn('line calcb', 'بالجرام', () => gramSheet(redo), 'scale')));
